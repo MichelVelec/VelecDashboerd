@@ -605,7 +605,8 @@ a:focus-visible {
 
 /* ECRANS MOINS HAUTS */
 
-@media (max-height: 740px) {
+font-size: 64px;
+{
 
     .dashboard {
         padding-top: max(
@@ -624,8 +625,10 @@ a:focus-visible {
     }
 
     .clock {
-        font-size: 42px;
-    }
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1.1;
+}
 
     .date {
         font-size: 13px;
