@@ -1,141 +1,103 @@
-/* ==========================================
-   VELEC DASHBOARD 2.5
-   Horloge, chronometre, GPS, meteo et radio
-========================================== */
-
+/* TABLEAU DE BORD VELEC 2.6 */
 "use strict";
-
-
-/* ==========================================
-   ELEMENTS HTML
-========================================== */
 
 const el = id => document.getElementById(id);
 
-const clock = el("clock");
-const date = el("date");
-const duration = el("duration");
-const direction = el("direction");
-const degrees = el("degrees");
-
-const needle = document.querySelector(".needle");
-
-const start = el("startTrip");
-const pause = el("pauseTrip");
-const stop = el("stopTrip");
-const reset = el("resetTrip");
-
-const status = el("tripStatus");
-
-
-/* ==========================================
-   HORLOGE ET DATE
-========================================== */
+/* HORLOGE */
 
 function updateClock() {
-
     const now = new Date();
 
-    clock.textContent = now.toLocaleTimeString(
-        "fr-CA",
-        {
+    el("clock").textContent =
+        now.toLocaleTimeString("fr-CA", {
             hour: "2-digit",
             minute: "2-digit",
             hour12: false
-        }
-    );
+        });
 
-    const d = now.toLocaleDateString(
-        "fr-CA",
-        {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        }
-    );
+    const text = now.toLocaleDateString("fr-CA", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
 
-    date.textContent =
-        d[0].toUpperCase() + d.slice(1);
+    el("date").textContent =
+        text[0].toUpperCase() + text.slice(1);
 }
 
 updateClock();
-
 setInterval(updateClock, 1000);
 
-
-/* ==========================================
-   VARIABLES RANDONNEE
-========================================== */
+/* RANDONNEE */
 
 let state = "ready";
-
 let segmentStart = 0;
 let elapsedStored = 0;
-
 let watchId = null;
 let lastPosition = null;
 
+let totalDistance = 0;
+let currentSpeed = 0;
+let maximumSpeed = 0;
 let gpsMessage = "";
 
-
-/* ==========================================
-   CHRONOMETRE
-========================================== */
+const routePoints = [];
 
 function elapsed() {
-
     return elapsedStored +
-        (
-            state === "running"
-                ? Date.now() - segmentStart
-                : 0
-        );
+        (state === "running" ? Date.now() - segmentStart : 0);
 }
 
-
-function updateDuration() {
-
-    const seconds = Math.floor(
-        Math.max(0, elapsed()) / 1000
-    );
-
+function formatDuration(ms) {
+    const seconds = Math.floor(Math.max(0, ms) / 1000);
     const h = Math.floor(seconds / 3600);
-
-    const m = Math.floor(
-        (seconds % 3600) / 60
-    );
-
+    const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
 
-    duration.textContent = [h, m, s]
+    return [h, m, s]
         .map(n => String(n).padStart(2, "0"))
         .join(":");
 }
 
+function updateDuration() {
+    const text = formatDuration(elapsed());
+    el("duration").textContent = text;
+    el("duration2").textContent = text;
+    updateStatistics();
+}
+
 setInterval(updateDuration, 1000);
 
-updateDuration();
+function formatNumber(value, decimals = 1) {
+    return value.toLocaleString("fr-CA", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+    });
+}
 
+function updateStatistics() {
+    const hours = elapsed() / 3600000;
+    const average = hours > 0
+        ? (totalDistance / 1000) / hours
+        : 0;
 
-/* ==========================================
-   ETAT DES BOUTONS
-========================================== */
+    el("speed").textContent = formatNumber(currentSpeed);
+    el("distance").textContent =
+        formatNumber(totalDistance / 1000, 2);
+    el("averageSpeed").textContent = formatNumber(average);
+    el("maxSpeed").textContent = formatNumber(maximumSpeed);
+}
 
-function buttons() {
-
-    start.disabled = state !== "ready";
-
-    pause.disabled =
+function updateButtons() {
+    el("startTrip").disabled = state !== "ready";
+    el("pauseTrip").disabled =
+        !["running", "paused"].includes(state);
+    el("stopTrip").disabled =
         !["running", "paused"].includes(state);
 
-    stop.disabled =
-        !["running", "paused"].includes(state);
-
-    pause.textContent =
-        state === "paused"
-            ? "▶ Reprendre"
-            : "⏸ Pause";
+    el("pauseTrip").textContent =
+        state === "paused" ? "▶ Reprendre" : "⏸ Pause";
 
     const messages = {
         ready: "Prêt à partir",
@@ -143,62 +105,24 @@ function buttons() {
         finished: "Trajet terminé"
     };
 
-    status.textContent =
+    el("tripStatus").textContent =
         state === "running"
             ? (gpsMessage || "Trajet en cours")
             : messages[state];
 }
 
-
-/* ==========================================
-   CALCUL DU CAP GPS
-========================================== */
-
-function bearing(a, b) {
-
-    const rad = Math.PI / 180;
-
-    const lat1 = a.latitude * rad;
-    const lat2 = b.latitude * rad;
-
-    const dl =
-        (b.longitude - a.longitude) * rad;
-
-    const y =
-        Math.sin(dl) * Math.cos(lat2);
-
-    const x =
-        Math.cos(lat1) * Math.sin(lat2) -
-        Math.sin(lat1) *
-        Math.cos(lat2) *
-        Math.cos(dl);
-
-    return (
-        Math.atan2(y, x) * 180 / Math.PI + 360
-    ) % 360;
-}
-
-
-/* ==========================================
-   DISTANCE GPS POUR FILTRAGE
-========================================== */
+/* GPS */
 
 function haversine(a, b) {
-
     const rad = Math.PI / 180;
-
-    const dl =
-        (b.latitude - a.latitude) * rad;
-
-    const doLon =
-        (b.longitude - a.longitude) * rad;
+    const dLat = (b.latitude - a.latitude) * rad;
+    const dLon = (b.longitude - a.longitude) * rad;
 
     const x =
-        Math.sin(dl / 2) ** 2 +
-
+        Math.sin(dLat / 2) ** 2 +
         Math.cos(a.latitude * rad) *
         Math.cos(b.latitude * rad) *
-        Math.sin(doLon / 2) ** 2;
+        Math.sin(dLon / 2) ** 2;
 
     return 6371000 * 2 * Math.atan2(
         Math.sqrt(x),
@@ -206,54 +130,131 @@ function haversine(a, b) {
     );
 }
 
+function bearing(a, b) {
+    const rad = Math.PI / 180;
+    const lat1 = a.latitude * rad;
+    const lat2 = b.latitude * rad;
+    const dLon = (b.longitude - a.longitude) * rad;
 
-/* ==========================================
-   BOUSSOLE GPS
-========================================== */
+    const y = Math.sin(dLon) * Math.cos(lat2);
+    const x =
+        Math.cos(lat1) * Math.sin(lat2) -
+        Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
 
 function showHeading(deg) {
+    if (!Number.isFinite(deg)) return;
 
-    if (!Number.isFinite(deg)) {
-        return;
-    }
+    const names = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 
-    const names = [
-        "N", "NE", "E", "SE",
-        "S", "SO", "O", "NO"
-    ];
-
-    direction.textContent =
+    el("direction").textContent =
         names[Math.round(deg / 45) % 8];
+    el("degrees").textContent = Math.round(deg) + "°";
 
-    degrees.textContent =
-        Math.round(deg) + "°";
-
-    needle.style.transform =
+    document.querySelector(".needle").style.transform =
         `translateX(-50%) rotate(${deg}deg)`;
 }
 
+/* CARTE */
 
-/* ==========================================
-   RECEPTION GPS
-========================================== */
+let map = null;
+let locationMarker = null;
+let routeLine = null;
+let followPosition = true;
 
-function gpsSuccess(p) {
+const QUEBEC = [46.8139, -71.2080];
 
-    if (state !== "running") {
+function initializeMap() {
+    if (typeof L === "undefined") {
+        console.warn("Leaflet indisponible");
         return;
     }
 
-    const c = p.coords;
+    map = L.map("map", {
+        zoomControl: true
+    }).setView(QUEBEC, 12);
 
-    if (
-        !Number.isFinite(c.accuracy) ||
-        c.accuracy > 35
-    ) {
+    L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }
+    ).addTo(map);
 
-        gpsMessage =
-            "GPS : précision insuffisante";
+    routeLine = L.polyline([], {
+        color: "#00c8ff",
+        weight: 5,
+        opacity: 0.95
+    }).addTo(map);
 
-        buttons();
+    locationMarker = L.circleMarker(QUEBEC, {
+        radius: 8,
+        color: "#ffffff",
+        weight: 3,
+        fillColor: "#008cff",
+        fillOpacity: 1
+    });
+
+    map.on("dragstart", () => {
+        followPosition = false;
+    });
+
+    map.on("zoomstart", event => {
+        if (event.originalEvent) {
+            followPosition = false;
+        }
+    });
+}
+
+function updateMapPosition(coords) {
+    if (!map) return;
+
+    const point = [coords.latitude, coords.longitude];
+
+    if (!map.hasLayer(locationMarker)) {
+        locationMarker.addTo(map);
+    }
+
+    locationMarker.setLatLng(point);
+
+    if (followPosition) {
+        map.setView(point, Math.max(map.getZoom(), 15), {
+            animate: false
+        });
+    }
+}
+
+function addRoutePoint(coords) {
+    const point = [coords.latitude, coords.longitude];
+    routePoints.push(point);
+
+    if (routeLine) {
+        routeLine.addLatLng(point);
+    }
+}
+
+el("centerMap").addEventListener("click", () => {
+    followPosition = true;
+
+    if (map && locationMarker && map.hasLayer(locationMarker)) {
+        map.setView(locationMarker.getLatLng(), 15);
+    }
+});
+
+/* RECEPTION GPS */
+
+function gpsSuccess(position) {
+    if (state !== "running") return;
+
+    const c = position.coords;
+
+    if (!Number.isFinite(c.accuracy) || c.accuracy > 35) {
+        gpsMessage = "GPS : précision insuffisante";
+        updateButtons();
         return;
     }
 
@@ -262,68 +263,87 @@ function gpsSuccess(p) {
     const now = {
         latitude: c.latitude,
         longitude: c.longitude,
-        timestamp: p.timestamp
+        timestamp: position.timestamp
     };
 
-    if (lastPosition) {
+    updateMapPosition(now);
 
-        const meters =
-            haversine(lastPosition, now);
-
-        const seconds =
-            (now.timestamp -
-             lastPosition.timestamp) / 1000;
-
-        if (seconds > 0 && meters >= 5) {
-
-            const kmh =
-                meters / seconds * 3.6;
-
-            if (kmh <= 60) {
-
-                const head =
-                    Number.isFinite(c.heading) &&
-                    c.heading >= 0
-
-                    ? c.heading
-
-                    : bearing(lastPosition, now);
-
-                showHeading(head);
-            }
-
-            lastPosition = now;
-
-        } else if (seconds > 30) {
-
-            lastPosition = now;
-        }
-
-    } else {
-
+    if (!lastPosition) {
         lastPosition = now;
+        addRoutePoint(now);
 
-        if (
-            Number.isFinite(c.heading) &&
-            c.heading >= 0
-        ) {
+        if (Number.isFinite(c.heading) && c.heading >= 0) {
             showHeading(c.heading);
         }
-    }
 
-    buttons();
-}
-
-
-/* ==========================================
-   ERREURS GPS
-========================================== */
-
-function gpsError(err) {
-
-    if (state !== "running") {
+        updateButtons();
         return;
     }
+
+    const meters = haversine(lastPosition, now);
+    const seconds =
+        (now.timestamp - lastPosition.timestamp) / 1000;
+
+    if (seconds <= 0) return;
+
+    if (seconds > 30) {
+        lastPosition = now;
+        currentSpeed = 0;
+        addRoutePoint(now);
+        updateStatistics();
+        updateButtons();
+        return;
+    }
+
+    const calculatedSpeed = meters / seconds * 3.6;
+
+    if (calculatedSpeed > 60) {
+        gpsMessage = "GPS : déplacement incohérent";
+        updateButtons();
+        return;
+    }
+
+    const sensorSpeed =
+        Number.isFinite(c.speed) && c.speed >= 0
+            ? c.speed * 3.6
+            : null;
+
+    if (meters >= 5) {
+        totalDistance += meters;
+
+        currentSpeed =
+            sensorSpeed !== null && sensorSpeed <= 60
+                ? sensorSpeed
+                : calculatedSpeed;
+
+        maximumSpeed =
+            Math.max(maximumSpeed, currentSpeed);
+
+        const heading =
+            Number.isFinite(c.heading) && c.heading >= 0
+                ? c.heading
+                : bearing(lastPosition, now);
+
+        showHeading(heading);
+        addRoutePoint(now);
+        lastPosition = now;
+    } else {
+        currentSpeed =
+            sensorSpeed !== null && sensorSpeed <= 60
+                ? sensorSpeed
+                : 0;
+
+        if (seconds >= 5) {
+            lastPosition = now;
+        }
+    }
+
+    updateStatistics();
+    updateButtons();
+}
+
+function gpsError(error) {
+    if (state !== "running") return;
 
     const messages = {
         1: "GPS : autorisation refusée",
@@ -331,175 +351,119 @@ function gpsError(err) {
         3: "GPS : délai dépassé"
     };
 
-    gpsMessage =
-        messages[err.code] || "GPS : erreur";
-
-    buttons();
+    gpsMessage = messages[error.code] || "GPS : erreur";
+    updateButtons();
 }
 
-
-/* ==========================================
-   DEMARRER ET ARRETER GPS
-========================================== */
-
 function stopGPS() {
-
     if (watchId !== null) {
-
-        navigator.geolocation.clearWatch(
-            watchId
-        );
-
+        navigator.geolocation.clearWatch(watchId);
         watchId = null;
     }
 }
 
-
 function startGPS() {
-
     stopGPS();
-
     lastPosition = null;
-
     gpsMessage = "Recherche GPS...";
-
-    buttons();
+    updateButtons();
 
     if (!navigator.geolocation) {
-
         gpsMessage = "GPS non disponible";
-
-        buttons();
+        updateButtons();
         return;
     }
 
-    watchId =
-        navigator.geolocation.watchPosition(
-            gpsSuccess,
-            gpsError,
-            {
-                enableHighAccuracy: true,
-                maximumAge: 0,
-                timeout: 15000
-            }
-        );
+    watchId = navigator.geolocation.watchPosition(
+        gpsSuccess,
+        gpsError,
+        {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 15000
+        }
+    );
 }
 
+/* COMMANDES RANDONNEE */
 
-/* ==========================================
-   DEMARRER RANDONNEE
-========================================== */
-
-start.addEventListener("click", () => {
-
-    if (state !== "ready") {
-        return;
-    }
+el("startTrip").addEventListener("click", () => {
+    if (state !== "ready") return;
 
     segmentStart = Date.now();
-
     state = "running";
-
     startGPS();
-
-    buttons();
+    updateButtons();
 });
 
-
-/* ==========================================
-   PAUSE ET REPRENDRE
-========================================== */
-
-pause.addEventListener("click", () => {
-
+el("pauseTrip").addEventListener("click", () => {
     if (state === "running") {
-
         elapsedStored = elapsed();
-
         state = "paused";
-
+        currentSpeed = 0;
         stopGPS();
-
         lastPosition = null;
-
     } else if (state === "paused") {
-
         segmentStart = Date.now();
-
         state = "running";
-
         startGPS();
     }
 
     updateDuration();
-
-    buttons();
+    updateButtons();
 });
 
-
-/* ==========================================
-   TERMINER RANDONNEE
-========================================== */
-
-stop.addEventListener("click", () => {
-
-    if (
-        !["running", "paused"].includes(state)
-    ) {
-        return;
-    }
+el("stopTrip").addEventListener("click", () => {
+    if (!["running", "paused"].includes(state)) return;
 
     elapsedStored = elapsed();
-
     state = "finished";
-
+    currentSpeed = 0;
     stopGPS();
-
     updateDuration();
-
-    buttons();
+    updateButtons();
 });
 
-
-/* ==========================================
-   NOUVEAU TRAJET
-========================================== */
-
-reset.addEventListener("click", () => {
-
+el("resetTrip").addEventListener("click", () => {
     if (!confirm(
-        "Remettre le chronomètre à zéro et préparer un nouveau trajet ?"
-    )) {
-        return;
-    }
+        "Préparer un nouveau trajet et remettre les statistiques à zéro ?"
+    )) return;
 
     stopGPS();
 
     state = "ready";
-
-    elapsedStored = 0;
     segmentStart = 0;
-
+    elapsedStored = 0;
+    totalDistance = 0;
+    currentSpeed = 0;
+    maximumSpeed = 0;
     lastPosition = null;
     gpsMessage = "";
 
-    direction.textContent = "--";
-    degrees.textContent = "--°";
+    routePoints.length = 0;
 
-    needle.style.transform =
+    if (routeLine) {
+        routeLine.setLatLngs([]);
+    }
+
+    if (locationMarker && map && map.hasLayer(locationMarker)) {
+        map.removeLayer(locationMarker);
+    }
+
+    el("direction").textContent = "--";
+    el("degrees").textContent = "--°";
+
+    document.querySelector(".needle").style.transform =
         "translateX(-50%) rotate(0deg)";
 
     updateDuration();
-
-    buttons();
+    updateButtons();
 });
 
-buttons();
+updateDuration();
+updateButtons();
 
-
-/* ==========================================
-   METEO DE QUEBEC
-========================================== */
+/* METEO */
 
 const WEATHER_URL =
     "https://api.open-meteo.com/v1/forecast" +
@@ -510,90 +474,34 @@ const WEATHER_URL =
     "&timezone=America%2FToronto" +
     "&forecast_days=2";
 
-
-/* ==========================================
-   ICONES METEO
-========================================== */
-
-function icon(code) {
-
+function weatherIcon(code) {
     if (code === 0) return "☀️";
-
     if ([1, 2].includes(code)) return "🌤️";
-
     if (code === 3) return "☁️";
-
     if ([45, 48].includes(code)) return "🌫️";
-
-    if ([51, 53, 55, 56, 57].includes(code))
-        return "🌦️";
-
+    if ([51, 53, 55, 56, 57].includes(code)) return "🌦️";
     if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code))
         return "🌧️";
-
     if ([71, 73, 75, 77, 85, 86].includes(code))
         return "🌨️";
-
-    if ([95, 96, 99].includes(code))
-        return "⛈️";
-
+    if ([95, 96, 99].includes(code)) return "⛈️";
     return "🌤️";
 }
 
-
-/* ==========================================
-   COULEUR PROBABILITE DE PLUIE
-========================================== */
-
-function rainClass(n) {
-
-    if (n <= 20) return "rain-low";
-
-    if (n <= 50) return "rain-mid";
-
-    return "rain-high";
-}
-
-
-/* ==========================================
-   FORMATAGE
-========================================== */
-
-function roundUnit(v, unit) {
-
-    return Number.isFinite(v)
-        ? `${Math.round(v)}${unit}`
+function roundUnit(value, unit) {
+    return Number.isFinite(value)
+        ? `${Math.round(value)}${unit}`
         : `--${unit}`;
 }
 
-
-/* ==========================================
-   PLUIE HEURE ACTUELLE
-========================================== */
-
-function setRainCurrent(hourly, currentTime) {
-
-    const i = hourly.time.findIndex(
-        t => t.slice(0, 13) ===
-             currentTime.slice(0, 13)
-    );
-
-    const val =
-        hourly.precipitation_probability[i];
-
-    el("rainChance").textContent =
-        roundUnit(val, "%");
+function rainClass(value) {
+    if (value <= 20) return "rain-low";
+    if (value <= 50) return "rain-mid";
+    return "rain-high";
 }
 
-
-/* ==========================================
-   PREVISIONS CINQ HEURES
-========================================== */
-
 function renderForecast(hourly, currentTime) {
-
     const grid = el("forecast");
-
     grid.replaceChildren();
 
     const startIndex = hourly.time.findIndex(
@@ -601,9 +509,7 @@ function renderForecast(hourly, currentTime) {
     );
 
     if (startIndex < 0) {
-        throw Error(
-            "Prévisions horaires indisponibles"
-        );
+        throw Error("Prévisions indisponibles");
     }
 
     for (
@@ -611,41 +517,19 @@ function renderForecast(hourly, currentTime) {
         i < Math.min(startIndex + 5, hourly.time.length);
         i++
     ) {
-
-        const hour =
-            hourly.time[i].slice(11, 13);
-
-        const temp =
-            hourly.temperature_2m[i];
-
-        const rain =
-            hourly.precipitation_probability[i];
-
-        const code =
-            hourly.weather_code[i];
-
-        const item =
-            document.createElement("div");
-
+        const item = document.createElement("div");
         item.className = "hour";
 
+        const hour = hourly.time[i].slice(11, 13);
+        const temp = hourly.temperature_2m[i];
+        const rain = hourly.precipitation_probability[i];
+        const code = hourly.weather_code[i];
+
         item.innerHTML = `
-            <span class="hour-time">
-                ${hour} h
-            </span>
-
-            <span class="hour-icon"
-                  aria-hidden="true">
-                ${icon(code)}
-            </span>
-
-            <span class="hour-temp">
-                ${roundUnit(temp, "°")}
-            </span>
-
-            <span class="hour-rain ${rainClass(
-                Number.isFinite(rain) ? rain : 0
-            )}">
+            <span class="hour-time">${hour} h</span>
+            <span class="hour-icon">${weatherIcon(code)}</span>
+            <span class="hour-temp">${roundUnit(temp, "°")}</span>
+            <span class="hour-rain ${rainClass(rain ?? 0)}">
                 💧 ${roundUnit(rain, "%")}
             </span>
         `;
@@ -654,141 +538,88 @@ function renderForecast(hourly, currentTime) {
     }
 }
 
-
-/* ==========================================
-   RECUPERATION METEO
-========================================== */
-
 async function updateWeather() {
-
-    const label = el("weatherStatus");
-
     try {
+        const response = await fetch(WEATHER_URL, {
+            cache: "no-store"
+        });
 
-        const res = await fetch(
-            WEATHER_URL,
-            { cache: "no-store" }
-        );
-
-        if (!res.ok) {
-            throw Error("HTTP " + res.status);
+        if (!response.ok) {
+            throw Error("HTTP " + response.status);
         }
 
-        const data = await res.json();
+        const data = await response.json();
+        const current = data.current;
+        const hourly = data.hourly;
 
-        if (!data.current || !data.hourly) {
-            throw Error("Réponse incomplète");
+        if (!current || !hourly) {
+            throw Error("Données météo incomplètes");
         }
-
-        const c = data.current;
 
         el("temperature").textContent =
-            roundUnit(c.temperature_2m, "°C");
-
+            roundUnit(current.temperature_2m, "°C");
         el("feelsLike").textContent =
-            roundUnit(c.apparent_temperature, "°C");
-
+            roundUnit(current.apparent_temperature, "°C");
         el("windSpeed").textContent =
-            roundUnit(c.wind_speed_10m, " km/h");
-
+            roundUnit(current.wind_speed_10m, " km/h");
         el("weatherIcon").textContent =
-            icon(c.weather_code);
+            weatherIcon(current.weather_code);
 
-        setRainCurrent(
-            data.hourly,
-            c.time
+        const currentIndex = hourly.time.findIndex(
+            t => t.slice(0, 13) ===
+                 current.time.slice(0, 13)
         );
 
-        renderForecast(
-            data.hourly,
-            c.time
-        );
+        el("rainChance").textContent =
+            roundUnit(
+                hourly.precipitation_probability[currentIndex],
+                "%"
+            );
 
-        label.textContent =
+        renderForecast(hourly, current.time);
+
+        el("weatherStatus").textContent =
             "Prévisions mises à jour";
-
-    } catch (e) {
-
-        label.textContent =
-            "Météo indisponible : vérifier Internet";
-
-        console.warn(
-            "Météo :",
-            e.message
-        );
+    } catch (error) {
+        el("weatherStatus").textContent =
+            "Météo indisponible";
+        console.warn("Météo :", error);
     }
 }
 
 updateWeather();
+setInterval(updateWeather, 15 * 60 * 1000);
 
-setInterval(
-    updateWeather,
-    15 * 60 * 1000
-);
-
-
-/* ==========================================
-   RADIO INTERNET - VERSION 2.5
-========================================== */
-
-/*
-   Les trois premieres stations utilisent
-   leurs flux audio Internet.
-
-   Les deux stations OHdio seront activees
-   lorsque Radio-Canada aura fourni
-   les adresses de diffusion compatibles.
-*/
+/* RADIO */
 
 const stations = [
-
     {
         name: "CHOI Radio X 98,1 FM",
         url: "https://lb0-stream.radiox981.ca/choi.mp3"
     },
-
     {
         name: "Rouge FM 107,5",
         url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CITFFM.mp3"
     },
-
     {
         name: "ÉNERGIE 98,9 FM",
         url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CHIKFM.mp3"
     },
-
     {
         name: "OHdio Rock",
         url: null
     },
-
     {
         name: "OHdio Country",
         url: null
     }
-
 ];
-
-
-/* ==========================================
-   ELEMENTS RADIO
-========================================== */
 
 const stationButtons = [
     ...document.querySelectorAll(".station")
 ];
 
-const stationName = el("stationName");
-const radioStatus = el("radioStatus");
-const playPause = el("playPause");
-
-
-/* ==========================================
-   LECTEUR AUDIO
-========================================== */
-
 const radio = new Audio();
-
 radio.preload = "none";
 
 let selectedStation = 0;
@@ -796,164 +627,89 @@ let radioPlaying = false;
 let radioLoading = false;
 let playRequest = 0;
 
-
-/* ==========================================
-   AFFICHAGE RADIO
-========================================== */
-
 function updateRadioDisplay() {
-
     stationButtons.forEach((button, i) => {
-
-        button.classList.toggle(
-            "active",
-            i === selectedStation
-        );
+        button.classList.toggle("active", i === selectedStation);
     });
 
-    stationName.textContent =
+    el("stationName").textContent =
         stations[selectedStation].name;
-
-    playPause.textContent =
+    el("playPause").textContent =
         radioPlaying ? "❚❚" : "▶";
-
-    playPause.setAttribute(
+    el("playPause").disabled = radioLoading;
+    el("playPause").setAttribute(
         "aria-label",
         radioPlaying ? "Pause" : "Lecture"
     );
-
-    playPause.disabled = radioLoading;
 }
 
-
-/* ==========================================
-   ARRETER LA RADIO
-========================================== */
-
 function stopRadio() {
-
     playRequest++;
-
     radio.pause();
-
     radioPlaying = false;
     radioLoading = false;
-
     radio.removeAttribute("src");
     radio.load();
-
     updateRadioDisplay();
 }
 
-
-/* ==========================================
-   DEMARRER LA RADIO
-========================================== */
-
 async function playRadio() {
-
     const station = stations[selectedStation];
 
     if (!station.url) {
-
-        radioStatus.textContent =
+        el("radioStatus").textContent =
             "En attente du flux OHdio";
-
-        radioPlaying = false;
-        radioLoading = false;
-
-        updateRadioDisplay();
         return;
     }
 
     const request = ++playRequest;
-
     radioLoading = true;
     radioPlaying = false;
-
-    radioStatus.textContent =
+    el("radioStatus").textContent =
         "Connexion à la station...";
-
     updateRadioDisplay();
 
     try {
+        await radio.play();
 
-        const result = radio.play();
+        if (request !== playRequest) return;
 
-        if (
-            result &&
-            typeof result.then === "function"
-        ) {
-            await result;
-        }
-
-        if (request !== playRequest) {
-            return;
-        }
-
-        radioLoading = false;
         radioPlaying = true;
-
-        radioStatus.textContent =
-            "Lecture en direct";
-
-        updateRadioDisplay();
-
-    } catch (error) {
-
-        if (request !== playRequest) {
-            return;
-        }
-
         radioLoading = false;
+        el("radioStatus").textContent =
+            "Lecture en direct";
+        updateRadioDisplay();
+    } catch (error) {
+        if (request !== playRequest) return;
+
         radioPlaying = false;
-
-        radioStatus.textContent =
+        radioLoading = false;
+        el("radioStatus").textContent =
             "Lecture impossible : vérifier le flux";
-
-        console.warn(
-            "Erreur radio :",
-            error
-        );
-
+        console.warn("Radio :", error);
         updateRadioDisplay();
     }
 }
 
-
-/* ==========================================
-   SELECTION D'UNE STATION
-========================================== */
-
 function selectStation(index) {
+    if (!stations[index]) return;
 
-    if (!stations[index]) {
-        return;
-    }
-
-    const wasPlaying =
-        radioPlaying || radioLoading;
-
+    const wasPlaying = radioPlaying || radioLoading;
     stopRadio();
-
     selectedStation = index;
 
     const station = stations[index];
 
     if (!station.url) {
-
-        radioStatus.textContent =
+        el("radioStatus").textContent =
             "En attente du flux OHdio";
-
         updateRadioDisplay();
         return;
     }
 
     radio.src = station.url;
-
-    radioStatus.textContent =
+    el("radioStatus").textContent =
         "Station sélectionnée";
-
     updateRadioDisplay();
 
     if (wasPlaying) {
@@ -961,135 +717,136 @@ function selectStation(index) {
     }
 }
 
-
-/* ==========================================
-   BOUTONS DES CINQ STATIONS
-========================================== */
-
 stationButtons.forEach((button, i) => {
-
-    button.addEventListener("click", () => {
-
-        selectStation(i);
-
-    });
-
+    button.addEventListener("click", () => selectStation(i));
 });
 
-
-/* ==========================================
-   BOUTON LECTURE / PAUSE
-========================================== */
-
-playPause.addEventListener("click", () => {
-
+el("playPause").addEventListener("click", () => {
     const station = stations[selectedStation];
 
     if (!station.url) {
-
-        radioStatus.textContent =
+        el("radioStatus").textContent =
             "En attente du flux OHdio";
-
         return;
     }
 
     if (radioPlaying) {
-
         playRequest++;
-
         radio.pause();
-
         radioPlaying = false;
         radioLoading = false;
-
-        radioStatus.textContent =
+        el("radioStatus").textContent =
             "Lecture en pause";
-
         updateRadioDisplay();
-
     } else {
-
         if (!radio.src) {
             radio.src = station.url;
         }
-
         playRadio();
     }
 });
 
-
-/* ==========================================
-   EVENEMENTS AUDIO
-========================================== */
+radio.addEventListener("playing", () => {
+    radioPlaying = true;
+    radioLoading = false;
+    el("radioStatus").textContent = "Lecture en direct";
+    updateRadioDisplay();
+});
 
 radio.addEventListener("waiting", () => {
-
     if (radioPlaying) {
-
-        radioStatus.textContent =
+        el("radioStatus").textContent =
             "Mise en mémoire tampon...";
     }
 });
 
-
-radio.addEventListener("playing", () => {
-
-    radioStatus.textContent =
-        "Lecture en direct";
-
-    radioPlaying = true;
-    radioLoading = false;
-
-    updateRadioDisplay();
-});
-
-
-radio.addEventListener("pause", () => {
-
-    if (!radioPlaying) {
-        return;
-    }
-
-    radioPlaying = false;
-    radioLoading = false;
-
-    radioStatus.textContent =
-        "Lecture en pause";
-
-    updateRadioDisplay();
-});
-
-
 radio.addEventListener("error", () => {
-
-    if (!radio.getAttribute("src")) {
-        return;
-    }
+    if (!radio.getAttribute("src")) return;
 
     playRequest++;
-
     radioPlaying = false;
     radioLoading = false;
-
-    radioStatus.textContent =
-        "Flux indisponible";
-
+    el("radioStatus").textContent = "Flux indisponible";
     updateRadioDisplay();
 });
 
-
-/* ==========================================
-   INITIALISATION RADIO
-========================================== */
-
 radio.src = stations[0].url;
-
-radioStatus.textContent =
-    "Prêt pour la lecture";
-
+el("radioStatus").textContent = "Prêt pour la lecture";
 updateRadioDisplay();
 
+/* NAVIGATION */
 
-/* ==========================================
-   FIN VELEC DASHBOARD 2.5
-========================================== */
+let currentPage = 1;
+
+function showPage(number) {
+    if (number !== 1 && number !== 2) return;
+
+    currentPage = number;
+
+    el("page1").classList.toggle("active", number === 1);
+    el("page2").classList.toggle("active", number === 2);
+    el("dot1").classList.toggle("active", number === 1);
+    el("dot2").classList.toggle("active", number === 2);
+
+    if (number === 1) {
+        el("dot1").setAttribute("aria-current", "page");
+        el("dot2").removeAttribute("aria-current");
+    } else {
+        el("dot2").setAttribute("aria-current", "page");
+        el("dot1").removeAttribute("aria-current");
+    }
+
+    el("previousPage").disabled = number === 1;
+    el("nextPage").disabled = number === 2;
+
+    if (number === 2 && map) {
+        setTimeout(() => map.invalidateSize(), 100);
+    }
+}
+
+el("previousPage").addEventListener("click", () => showPage(1));
+el("nextPage").addEventListener("click", () => showPage(2));
+el("dot1").addEventListener("click", () => showPage(1));
+el("dot2").addEventListener("click", () => showPage(2));
+
+/* GLISSEMENT HORIZONTAL */
+
+let touchStartX = 0;
+let touchStartY = 0;
+let swipeAllowed = false;
+
+document.addEventListener("touchstart", event => {
+    if (event.target.closest("#map, #centerMap")) {
+        swipeAllowed = false;
+        return;
+    }
+
+    swipeAllowed = true;
+    touchStartX = event.changedTouches[0].screenX;
+    touchStartY = event.changedTouches[0].screenY;
+}, { passive: true });
+
+document.addEventListener("touchend", event => {
+    if (!swipeAllowed) return;
+    swipeAllowed = false;
+
+    const deltaX =
+        event.changedTouches[0].screenX - touchStartX;
+    const deltaY =
+        event.changedTouches[0].screenY - touchStartY;
+
+    if (
+        Math.abs(deltaX) < 80 ||
+        Math.abs(deltaX) < Math.abs(deltaY) * 1.5
+    ) return;
+
+    showPage(deltaX < 0 ? 2 : 1);
+}, { passive: true });
+
+/* INITIALISATION */
+
+initializeMap();
+showPage(1);
+updateStatistics();
+
+/* FIN TABLEAU DE BORD VELEC 2.6 */
