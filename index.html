@@ -2,23 +2,33 @@
 <html lang="fr">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#02070d">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="black">
+
+    <meta name="apple-mobile-web-app-title"
+          content="Velec Dashboard">
 
     <title>Velec Dashboard</title>
 
-    <link rel="stylesheet" href="style.css?v=1.6">
+    <link rel="stylesheet" href="style.css?v=1.7">
+
 </head>
 
 <body>
 
 <div class="dashboard">
 
-    <!-- ================================= -->
     <!-- HORLOGE ET DATE -->
-    <!-- ================================= -->
 
     <header class="header">
 
@@ -33,9 +43,7 @@
     </header>
 
 
-    <!-- ================================= -->
-    <!-- TABLEAU DE BORD RANDONNÉE -->
-    <!-- ================================= -->
+    <!-- TABLEAU DE BORD RANDONNEE -->
 
     <section class="trip-panel">
 
@@ -54,7 +62,7 @@
             </div>
 
 
-            <!-- TEMPS ÉCOULÉ -->
+            <!-- TEMPS ECOULE -->
 
             <div class="trip-item">
 
@@ -109,9 +117,7 @@
         </div>
 
 
-        <!-- ================================= -->
-        <!-- COMMANDES DE RANDONNÉE -->
-        <!-- ================================= -->
+        <!-- COMMANDES RANDONNEE -->
 
         <div class="trip-controls">
 
@@ -135,7 +141,7 @@
         </div>
 
 
-        <!-- STATUT DU TRAJET -->
+        <!-- STATUT -->
 
         <div class="trip-status">
 
@@ -155,9 +161,7 @@
     </section>
 
 
-    <!-- ================================= -->
-    <!-- MÉTÉO -->
-    <!-- ================================= -->
+    <!-- METEO -->
 
     <section class="weather-panel">
 
@@ -186,9 +190,7 @@
     </section>
 
 
-    <!-- ================================= -->
-    <!-- RADIO DE QUÉBEC -->
-    <!-- ================================= -->
+    <!-- RADIO DE QUEBEC -->
 
     <section class="radio-panel">
 
@@ -219,7 +221,7 @@
         </div>
 
 
-        <!-- STATION EN COURS -->
+        <!-- STATION SELECTIONNEE -->
 
         <div class="now-playing">
 
@@ -234,11 +236,12 @@
         </div>
 
 
-        <!-- COMMANDES RADIO -->
+        <!-- LECTEUR RADIO -->
 
         <div class="player-controls">
 
-            <button id="playPause">
+            <button id="playPause"
+                    aria-label="Lecture ou pause">
                 ▶
             </button>
 
@@ -249,9 +252,7 @@
 </div>
 
 
-<!-- ================================= -->
 <!-- JAVASCRIPT -->
-<!-- ================================= -->
 
 <script src="app.js"></script>
 

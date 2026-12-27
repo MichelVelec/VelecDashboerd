@@ -1,9 +1,8 @@
 /* ==========================================
    VELEC DASHBOARD
-   VERSION 1.6 COMPACT
+   VERSION 1.7
    iPhone 13 Pro - Portrait
    Noir et bleu electrique
-   Correction zone de securite iPhone
 ========================================== */
 
 /* CONFIGURATION GENERALE */
@@ -15,25 +14,38 @@
 html {
     margin: 0;
     padding: 0;
+    background: #02070d;
 }
 
 body {
     margin: 0;
     padding: 0;
+
     background: #02070d;
     color: white;
+
     font-family: Arial, Helvetica, sans-serif;
+
+    -webkit-text-size-adjust: 100%;
 }
 
-/* CONTENEUR PRINCIPAL */
+/* ==========================================
+   CONTENEUR PRINCIPAL
+========================================== */
 
 .dashboard {
     width: 100%;
     max-width: 430px;
-    min-height: 100vh;
 
-    margin: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    margin: 0 auto;
+
     padding: 8px;
+
+    padding-top: 55px;
+    padding-bottom: 12px;
 
     background: linear-gradient(
         180deg,
@@ -43,14 +55,33 @@ body {
     );
 }
 
+/* ZONES DE SECURITE IPHONE */
+
+@supports (padding: env(safe-area-inset-top)) {
+
+    .dashboard {
+        padding-top: max(
+            55px,
+            calc(env(safe-area-inset-top, 0px) + 12px)
+        );
+
+        padding-bottom: max(
+            12px,
+            env(safe-area-inset-bottom, 0px)
+        );
+    }
+
+}
+
 /* ==========================================
-   PANNEAUX
+   PANNEAUX PRINCIPAUX
 ========================================== */
 
 .header,
 .trip-panel,
 .weather-panel,
 .radio-panel {
+
     background: linear-gradient(
         145deg,
         #071421,
@@ -95,12 +126,15 @@ body {
 
 .trip-grid {
     display: grid;
+
     grid-template-columns: 1fr 1fr;
+
     gap: 6px;
 }
 
 .trip-item {
     display: flex;
+
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -120,13 +154,16 @@ body {
 
 .trip-item > span {
     display: block;
+
     margin-bottom: 4px;
+
     font-size: 11px;
     color: #9db8ca;
 }
 
 .trip-item > strong {
     display: block;
+
     font-size: 20px;
     color: white;
 }
@@ -137,7 +174,7 @@ body {
 }
 
 /* ==========================================
-   BOUSSOLE COMPACTE
+   BOUSSOLE
 ========================================== */
 
 .compass-item {
@@ -147,8 +184,10 @@ body {
 
 .compass {
     position: relative;
+
     width: 60px;
     height: 60px;
+
     flex-shrink: 0;
 
     border: 2px solid #00c8ff;
@@ -160,6 +199,7 @@ body {
 
 .compass span {
     position: absolute;
+
     font-size: 10px;
     font-weight: bold;
 }
@@ -188,6 +228,7 @@ body {
 
 .needle {
     position: absolute;
+
     width: 3px;
     height: 38px;
 
@@ -229,6 +270,7 @@ body {
 
 .trip-controls {
     display: flex;
+
     gap: 6px;
     margin-top: 9px;
 }
@@ -236,52 +278,68 @@ body {
 .trip-btn {
     flex: 1;
     min-width: 0;
+
     padding: 9px 3px;
 
     border-radius: 9px;
     border: 1px solid;
 
     color: white;
+
     font-size: 11px;
     font-weight: bold;
 
     cursor: pointer;
+
     transition: 0.2s;
 }
+
+/* DEMARRER */
 
 .start-btn {
     background: #064d2b;
     border-color: #00d46a;
 }
 
+/* PAUSE */
+
 .pause-btn {
     background: #6b4300;
     border-color: #ffae00;
 }
+
+/* TERMINER */
 
 .stop-btn {
     background: #650b19;
     border-color: #ff4055;
 }
 
+/* BOUTONS DESACTIVES */
+
 .trip-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
 
-/* STATUT */
+/* STATUT DU TRAJET */
 
 .trip-status {
     text-align: center;
+
     margin-top: 6px;
+
     font-size: 11px;
     color: #9db8ca;
 }
 
-/* NOUVEAU TRAJET */
+/* ==========================================
+   NOUVEAU TRAJET
+========================================== */
 
 #resetTrip {
     display: block;
+
     width: 100%;
 
     margin-top: 8px;
@@ -297,10 +355,12 @@ body {
     border-radius: 25px;
 
     color: white;
+
     font-size: 13px;
     font-weight: bold;
 
     box-shadow: 0 0 8px #007fb0;
+
     cursor: pointer;
 }
 
@@ -310,16 +370,21 @@ body {
 
 .weather-panel {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
+
     gap: 8px;
+
     padding: 8px 12px;
 }
 
 .weather-main {
     display: flex;
+
     flex-direction: column;
     align-items: center;
+
     font-size: 25px;
 }
 
@@ -330,6 +395,7 @@ body {
 .weather-details {
     font-size: 11px;
     line-height: 1.6;
+
     color: #c7d9e6;
 }
 
@@ -343,36 +409,45 @@ body {
 
 .radio-panel h2 {
     margin: 0 0 9px;
+
     font-size: 16px;
     text-align: center;
 }
 
-/* STATIONS */
+/* ==========================================
+   STATIONS
+========================================== */
 
 .stations {
     display: flex;
+
     gap: 4px;
+
     justify-content: space-between;
 }
 
 .station {
     flex: 1;
     min-width: 0;
+
     height: 48px;
+
     padding: 3px 1px;
 
     border-radius: 9px;
     border: 1px solid #00aaff;
 
     color: white;
+
     font-weight: bold;
     font-size: 10px;
 
     cursor: pointer;
+
     transition: 0.2s;
 }
 
-/* COULEURS */
+/* COULEURS DES STATIONS */
 
 .choi {
     background: #111;
@@ -400,7 +475,9 @@ body {
 
 .station.active {
     border: 2px solid #00e5ff;
-    box-shadow: 0 0 10px #00c8ff;
+
+    box-shadow:
+        0 0 10px #00c8ff;
 }
 
 /* ==========================================
@@ -419,18 +496,22 @@ body {
 
 .now-playing span {
     display: block;
+
     margin-top: 3px;
+
     font-size: 11px;
     color: #9db8ca;
 }
 
 /* ==========================================
-   LECTEUR RADIO
+   COMMANDES RADIO
 ========================================== */
 
 .player-controls {
     display: flex;
+
     justify-content: center;
+
     margin-top: 10px;
 }
 
@@ -443,6 +524,7 @@ body {
 
     background: #031522;
     color: white;
+
     font-size: 28px;
 
     cursor: pointer;
@@ -469,7 +551,8 @@ body {
 @media (max-width: 390px) {
 
     .dashboard {
-        padding: 6px;
+        padding-left: 6px;
+        padding-right: 6px;
     }
 
     .header,
@@ -501,21 +584,6 @@ body {
 }
 
 /* ==========================================
-   CORRECTION ZONE DE SECURITE IPHONE
-========================================== */
-
-@supports (padding: env(safe-area-inset-top)) {
-
-    .dashboard {
-        padding-top: max(
-            12px,
-            env(safe-area-inset-top)
-        );
-    }
-
-}
-
-/* ==========================================
    FIN DU CSS
-   VELEC DASHBOARD 1.6
+   VELEC DASHBOARD 1.7
 ========================================== */
