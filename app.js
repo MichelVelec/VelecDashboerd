@@ -1,12 +1,13 @@
 /* ==========================================
-   VELEC DASHBOARD 2.2
-   Chronometre, GPS et meteo horaire
+   VELEC DASHBOARD 2.4
+   Horloge, chronometre, GPS, meteo et radio
 ========================================== */
 
 "use strict";
 
-
-/* ELEMENTS HTML */
+/* ==========================================
+   ELEMENTS HTML
+========================================== */
 
 const el = id => document.getElementById(id);
 
@@ -63,7 +64,7 @@ setInterval(updateClock, 1000);
 
 
 /* ==========================================
-   VARIABLES DU TRAJET
+   VARIABLES RANDONNEE
 ========================================== */
 
 let state = "ready";
@@ -84,9 +85,11 @@ let gpsMessage = "";
 function elapsed() {
 
     return elapsedStored +
-        (state === "running"
-            ? Date.now() - segmentStart
-            : 0);
+        (
+            state === "running"
+                ? Date.now() - segmentStart
+                : 0
+        );
 }
 
 
@@ -176,8 +179,7 @@ function bearing(a, b) {
 
 
 /* ==========================================
-   DISTANCE ENTRE DEUX POINTS GPS
-   UTILISEE POUR FILTRER LES DEPLACEMENTS
+   DISTANCE GPS POUR FILTRAGE
 ========================================== */
 
 function haversine(a, b) {
@@ -205,7 +207,7 @@ function haversine(a, b) {
 
 
 /* ==========================================
-   AFFICHAGE BOUSSOLE
+   BOUSSOLE
 ========================================== */
 
 function showHeading(deg) {
@@ -291,10 +293,7 @@ function gpsSuccess(p) {
 
             lastPosition = now;
 
-        } else if (
-            seconds > 0 &&
-            seconds > 30
-        ) {
+        } else if (seconds > 30) {
 
             lastPosition = now;
         }
@@ -302,6 +301,13 @@ function gpsSuccess(p) {
     } else {
 
         lastPosition = now;
+
+        if (
+            Number.isFinite(c.heading) &&
+            c.heading >= 0
+        ) {
+            showHeading(c.heading);
+        }
     }
 
     buttons();
@@ -504,7 +510,9 @@ const WEATHER_URL =
     "&forecast_days=2";
 
 
-/* ICONES METEO */
+/* ==========================================
+   ICONES METEO
+========================================== */
 
 function icon(code) {
 
@@ -532,7 +540,9 @@ function icon(code) {
 }
 
 
-/* COULEUR DU RISQUE DE PLUIE */
+/* ==========================================
+   COULEUR PROBABILITE DE PLUIE
+========================================== */
 
 function rainClass(n) {
 
@@ -544,7 +554,9 @@ function rainClass(n) {
 }
 
 
-/* FORMATAGE DES VALEURS */
+/* ==========================================
+   FORMATAGE
+========================================== */
 
 function roundUnit(v, unit) {
 
@@ -554,7 +566,9 @@ function roundUnit(v, unit) {
 }
 
 
-/* PLUIE POUR L'HEURE ACTUELLE */
+/* ==========================================
+   PLUIE HEURE ACTUELLE
+========================================== */
 
 function setRainCurrent(hourly, currentTime) {
 
@@ -572,7 +586,7 @@ function setRainCurrent(hourly, currentTime) {
 
 
 /* ==========================================
-   PREVISIONS CINQ PROCHAINES HEURES
+   PREVISIONS CINQ HEURES
 ========================================== */
 
 function renderForecast(hourly, currentTime) {
@@ -713,52 +727,343 @@ setInterval(
 
 
 /* ==========================================
-   RADIO - SELECTION VISUELLE
+   RADIO INTERNET - VERSION 2.4
 ========================================== */
 
-const names = [
-    "CHOI Radio X 98,1 FM",
-    "ÉNERGIE 98,9 FM",
-    "Rouge FM 107,5",
-    "FM93",
-    "WKND 91,9 FM"
+/*
+   Flux MP3 publics.
+
+   Ces adresses sont susceptibles de changer.
+   Leur fonctionnement doit etre valide
+   sur l'iPhone.
+*/
+
+const stations = [
+
+    {
+        name: "CHOI Radio X 98,1 FM",
+        url: "https://lb0-stream.radiox981.ca/choi.mp3"
+    },
+
+    {
+        name: "ÉNERGIE 98,9 FM",
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CHIKFM.mp3"
+    },
+
+    {
+        name: "Rouge FM 107,5 FM",
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CITFFM.mp3"
+    },
+
+    {
+        name: "FM93",
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CJMFFM.mp3"
+    },
+
+    {
+        name: "WKND 91,9 FM",
+        url: "https://streaming2.cjec.leclerccommunication.ca/proxy/wknd/cjec.mp3"
+    }
+
 ];
+
+
+/* ==========================================
+   ELEMENTS RADIO
+========================================== */
 
 const stationButtons = [
     ...document.querySelectorAll(".station")
 ];
 
+const stationName = el("stationName");
+const radioStatus = el("radioStatus");
+const playPause = el("playPause");
+
+
+/* ==========================================
+   LECTEUR AUDIO
+========================================== */
+
+const radio = new Audio();
+
+radio.preload = "none";
+
+let selectedStation = 0;
+let radioPlaying = false;
+let radioLoading = false;
+let playRequest = 0;
+
+
+/* ==========================================
+   AFFICHAGE RADIO
+========================================== */
+
+function updateRadioDisplay() {
+
+    stationButtons.forEach((button, i) => {
+
+        button.classList.toggle(
+            "active",
+            i === selectedStation
+        );
+    });
+
+    stationName.textContent =
+        stations[selectedStation].name;
+
+    playPause.textContent =
+        radioPlaying ? "❚❚" : "▶";
+
+    playPause.setAttribute(
+        "aria-label",
+        radioPlaying ? "Pause" : "Lecture"
+    );
+
+    playPause.disabled = radioLoading;
+}
+
+
+/* ==========================================
+   ARRETER LA RADIO
+========================================== */
+
+function stopRadio() {
+
+    playRequest++;
+
+    radio.pause();
+
+    radioPlaying = false;
+    radioLoading = false;
+
+    radio.removeAttribute("src");
+    radio.load();
+
+    updateRadioDisplay();
+}
+
+
+/* ==========================================
+   DEMARRER LA RADIO
+========================================== */
+
+async function playRadio() {
+
+    const request = ++playRequest;
+
+    radioLoading = true;
+    radioPlaying = false;
+
+    radioStatus.textContent =
+        "Connexion à la station...";
+
+    updateRadioDisplay();
+
+    try {
+
+        const result = radio.play();
+
+        if (
+            result &&
+            typeof result.then === "function"
+        ) {
+            await result;
+        }
+
+        if (request !== playRequest) {
+            return;
+        }
+
+        radioLoading = false;
+        radioPlaying = true;
+
+        radioStatus.textContent =
+            "Lecture en direct";
+
+        updateRadioDisplay();
+
+    } catch (error) {
+
+        if (request !== playRequest) {
+            return;
+        }
+
+        radioLoading = false;
+        radioPlaying = false;
+
+        radioStatus.textContent =
+            "Lecture impossible : vérifier le flux";
+
+        console.warn(
+            "Erreur radio :",
+            error
+        );
+
+        updateRadioDisplay();
+    }
+}
+
+
+/* ==========================================
+   SELECTION D'UNE STATION
+========================================== */
+
+function selectStation(index) {
+
+    if (!stations[index]) {
+        return;
+    }
+
+    const wasPlaying =
+        radioPlaying || radioLoading;
+
+    stopRadio();
+
+    selectedStation = index;
+
+    radio.src = stations[index].url;
+
+    radioStatus.textContent =
+        "Station sélectionnée";
+
+    updateRadioDisplay();
+
+    /*
+       Sur iPhone, un geste utilisateur
+       peut etre necessaire pour demarrer
+       la lecture.
+
+       Si la radio jouait deja, nous
+       essayons de lancer la nouvelle station.
+    */
+
+    if (wasPlaying) {
+        playRadio();
+    }
+}
+
+
+/* ==========================================
+   BOUTONS DES CINQ STATIONS
+========================================== */
+
 stationButtons.forEach((button, i) => {
 
     button.addEventListener("click", () => {
 
-        stationButtons.forEach(b =>
-            b.classList.remove("active")
-        );
+        selectStation(i);
 
-        button.classList.add("active");
-
-        el("stationName").textContent =
-            names[i];
     });
-});
 
-stationButtons[0].classList.add("active");
+});
 
 
 /* ==========================================
-   RADIO - SIMULATION
+   BOUTON LECTURE / PAUSE
 ========================================== */
 
-let demoPlaying = false;
+playPause.addEventListener("click", () => {
 
-el("playPause").addEventListener("click", () => {
+    if (radioPlaying) {
 
-    demoPlaying = !demoPlaying;
+        playRequest++;
 
-    el("playPause").textContent =
-        demoPlaying ? "❚❚" : "▶";
+        radio.pause();
 
-    el("radioStatus").textContent =
-        "Simulation seulement : aucun son diffusé";
+        radioPlaying = false;
+        radioLoading = false;
+
+        radioStatus.textContent =
+            "Lecture en pause";
+
+        updateRadioDisplay();
+
+    } else {
+
+        if (!radio.src) {
+
+            radio.src =
+                stations[selectedStation].url;
+        }
+
+        playRadio();
+    }
 });
+
+
+/* ==========================================
+   EVENEMENTS AUDIO
+========================================== */
+
+radio.addEventListener("waiting", () => {
+
+    if (radioPlaying) {
+
+        radioStatus.textContent =
+            "Mise en mémoire tampon...";
+    }
+});
+
+
+radio.addEventListener("playing", () => {
+
+    radioStatus.textContent =
+        "Lecture en direct";
+
+    radioPlaying = true;
+    radioLoading = false;
+
+    updateRadioDisplay();
+});
+
+
+radio.addEventListener("pause", () => {
+
+    if (!radioPlaying) {
+        return;
+    }
+
+    radioPlaying = false;
+    radioLoading = false;
+
+    radioStatus.textContent =
+        "Lecture en pause";
+
+    updateRadioDisplay();
+});
+
+
+radio.addEventListener("error", () => {
+
+    if (!radio.getAttribute("src")) {
+        return;
+    }
+
+    playRequest++;
+
+    radioPlaying = false;
+    radioLoading = false;
+
+    radioStatus.textContent =
+        "Flux indisponible";
+
+    updateRadioDisplay();
+});
+
+
+/* ==========================================
+   INITIALISATION RADIO
+========================================== */
+
+radio.src = stations[0].url;
+
+radioStatus.textContent =
+    "Prêt pour la lecture";
+
+updateRadioDisplay();
+
+
+/* ==========================================
+   FIN VELEC DASHBOARD 2.4
+========================================== */
