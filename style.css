@@ -1,34 +1,40 @@
 /* ==========================================
    VELEC DASHBOARD
-   Version 1.1
-   Design noir et bleu électrique
-   Adapté à l'iPhone 13 Pro
+   VERSION 1.5 COMPACT
+   iPhone 13 Pro - Portrait
+   Noir et bleu electrique
 ========================================== */
 
-/* RÉINITIALISATION */
+/* CONFIGURATION GENERALE */
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    margin: 0;
+    padding: 0;
+}
+
 body {
     margin: 0;
     padding: 0;
+
     background: #02070d;
     color: white;
+
     font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ==========================================
-   CONTENEUR PRINCIPAL
-========================================== */
+/* CONTENEUR PRINCIPAL */
 
 .dashboard {
     width: 100%;
     max-width: 430px;
     min-height: 100vh;
+
     margin: auto;
-    padding: 15px;
+    padding: 8px;
 
     background: linear-gradient(
         180deg,
@@ -39,13 +45,14 @@ body {
 }
 
 /* ==========================================
-   PANNEAUX PRINCIPAUX
+   PANNEAUX
 ========================================== */
 
 .header,
 .trip-panel,
 .weather-panel,
 .radio-panel {
+
     background: linear-gradient(
         145deg,
         #071421,
@@ -53,14 +60,14 @@ body {
     );
 
     border: 1px solid #0b7db5;
-    border-radius: 22px;
+    border-radius: 16px;
 
-    padding: 15px;
-    margin-bottom: 15px;
+    padding: 9px;
+    margin-bottom: 8px;
 
     box-shadow:
-        0 0 12px rgba(0, 191, 255, 0.15),
-        inset 0 0 15px rgba(0, 191, 255, 0.05);
+        0 0 8px rgba(0, 191, 255, 0.15),
+        inset 0 0 10px rgba(0, 191, 255, 0.05);
 }
 
 /* ==========================================
@@ -69,31 +76,30 @@ body {
 
 .header {
     text-align: center;
+    padding: 7px;
 }
 
 .clock {
-    font-size: 42px;
+    font-size: 30px;
     font-weight: bold;
-    color: white;
+    line-height: 1.1;
 }
 
 .date {
-    font-size: 15px;
+    font-size: 12px;
     color: #c7d9e6;
-    margin-top: 5px;
+    margin-top: 3px;
 }
 
 /* ==========================================
-   PANNEAU RANDONNÉE
+   PANNEAU RANDONNEE
 ========================================== */
 
 .trip-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 6px;
 }
-
-/* CELLULES */
 
 .trip-item {
     display: flex;
@@ -101,86 +107,89 @@ body {
     justify-content: center;
     align-items: center;
 
-    min-height: 105px;
-    padding: 10px 5px;
+    min-width: 0;
+    min-height: 68px;
+
+    padding: 5px 3px;
 
     background: rgba(0, 40, 65, 0.35);
 
     border: 1px solid rgba(0, 200, 255, 0.25);
-    border-radius: 15px;
+    border-radius: 11px;
 
     text-align: center;
 }
 
 .trip-item > span {
     display: block;
-    margin-bottom: 10px;
 
-    font-size: 13px;
+    margin-bottom: 4px;
+
+    font-size: 11px;
     color: #9db8ca;
 }
 
 .trip-item > strong {
     display: block;
-    font-size: 25px;
+
+    font-size: 20px;
     color: white;
 }
 
 .trip-item small {
-    font-size: 13px;
+    font-size: 11px;
     color: #9db8ca;
 }
 
 /* ==========================================
-   BOUSSOLE INTÉGRÉE
+   BOUSSOLE COMPACTE
 ========================================== */
 
 .compass-item {
     flex-direction: row;
-    gap: 12px;
+    gap: 8px;
 }
 
 .compass {
     position: relative;
 
-    width: 85px;
-    height: 85px;
+    width: 60px;
+    height: 60px;
 
     flex-shrink: 0;
 
-    border: 3px solid #00c8ff;
+    border: 2px solid #00c8ff;
     border-radius: 50%;
 
     box-shadow:
-        0 0 15px rgba(0, 200, 255, 0.5);
+        0 0 10px rgba(0, 200, 255, 0.5);
 }
-
-/* POINTS CARDINAUX */
 
 .compass span {
     position: absolute;
+
+    font-size: 10px;
     font-weight: bold;
-    font-size: 14px;
 }
 
 .north {
-    top: 2px;
-    left: 35px;
+    top: 1px;
+    left: 24px;
 }
 
 .south {
-    bottom: 2px;
-    left: 35px;
+    bottom: 1px;
+    left: 24px;
 }
 
 .east {
-    right: 5px;
-    top: 32px;
+    right: 3px;
+    top: 23px;
 }
 
 .west {
-    left: 5px;
-    top: 32px;
+    left: 3px;
+    top: 23px;
 }
 
 /* AIGUILLE */
@@ -188,16 +197,16 @@ body {
 .needle {
     position: absolute;
 
-    width: 4px;
-    height: 55px;
+    width: 3px;
+    height: 38px;
+
+    top: 9px;
+    left: 50%;
 
     background: linear-gradient(
         red 50%,
         #00c8ff 50%
     );
-
-    top: 13px;
-    left: 50%;
 
     transform:
         translateX(-50%)
@@ -215,24 +224,91 @@ body {
 }
 
 .heading strong {
-    font-size: 25px;
+    font-size: 20px;
 }
 
 .heading span {
-    font-size: 17px;
+    font-size: 13px;
     color: #9db8ca;
 }
 
 /* ==========================================
-   BOUTON NOUVEAU TRAJET
+   COMMANDES RANDONNEE
 ========================================== */
+
+.trip-controls {
+    display: flex;
+    gap: 6px;
+
+    margin-top: 9px;
+}
+
+.trip-btn {
+    flex: 1;
+    min-width: 0;
+
+    padding: 9px 3px;
+
+    border-radius: 9px;
+    border: 1px solid;
+
+    color: white;
+
+    font-size: 11px;
+    font-weight: bold;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* DEMARRER */
+
+.start-btn {
+    background: #064d2b;
+    border-color: #00d46a;
+}
+
+/* PAUSE */
+
+.pause-btn {
+    background: #6b4300;
+    border-color: #ffae00;
+}
+
+/* TERMINER */
+
+.stop-btn {
+    background: #650b19;
+    border-color: #ff4055;
+}
+
+/* BOUTONS DESACTIVES */
+
+.trip-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* STATUT */
+
+.trip-status {
+    text-align: center;
+
+    margin-top: 6px;
+
+    font-size: 11px;
+    color: #9db8ca;
+}
+
+/* NOUVEAU TRAJET */
 
 #resetTrip {
     display: block;
+
     width: 100%;
 
-    margin-top: 15px;
-    padding: 12px;
+    margin-top: 8px;
+    padding: 8px;
 
     background: linear-gradient(
         180deg,
@@ -241,37 +317,32 @@ body {
     );
 
     border: 2px solid #00c8ff;
-    border-radius: 30px;
+    border-radius: 25px;
 
     color: white;
-    font-size: 17px;
+
+    font-size: 13px;
     font-weight: bold;
 
-    box-shadow: 0 0 12px #007fb0;
+    box-shadow:
+        0 0 8px #007fb0;
 
     cursor: pointer;
-
-    transition: 0.2s;
-}
-
-#resetTrip:hover {
-    background: #07547d;
-    box-shadow: 0 0 20px #00c8ff;
-}
-
-#resetTrip:active {
-    transform: scale(0.98);
 }
 
 /* ==========================================
-   MÉTÉO COMPACTE
+   METEO COMPACTE
 ========================================== */
 
 .weather-panel {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+
+    gap: 8px;
+
+    padding: 8px 12px;
 }
 
 .weather-main {
@@ -279,16 +350,17 @@ body {
     flex-direction: column;
     align-items: center;
 
-    font-size: 35px;
+    font-size: 25px;
 }
 
 .weather-main strong {
-    font-size: 38px;
+    font-size: 29px;
 }
 
 .weather-details {
-    font-size: 13px;
-    line-height: 1.9;
+    font-size: 11px;
+    line-height: 1.6;
+
     color: #c7d9e6;
 }
 
@@ -296,9 +368,14 @@ body {
    RADIO
 ========================================== */
 
+.radio-panel {
+    padding: 10px;
+}
+
 .radio-panel h2 {
-    margin: 0 0 15px;
-    font-size: 20px;
+    margin: 0 0 9px;
+
+    font-size: 16px;
     text-align: center;
 }
 
@@ -306,7 +383,9 @@ body {
 
 .stations {
     display: flex;
-    gap: 5px;
+
+    gap: 4px;
+
     justify-content: space-between;
 }
 
@@ -314,25 +393,23 @@ body {
     flex: 1;
     min-width: 0;
 
-    height: 65px;
+    height: 48px;
 
-    border-radius: 12px;
+    padding: 3px 1px;
+
+    border-radius: 9px;
     border: 1px solid #00aaff;
 
     color: white;
+
     font-weight: bold;
-    font-size: 11px;
+    font-size: 10px;
 
     cursor: pointer;
-
     transition: 0.2s;
 }
 
-.station:hover {
-    transform: translateY(-2px);
-}
-
-/* COULEURS DES STATIONS */
+/* COULEURS */
 
 .choi {
     background: #111;
@@ -362,7 +439,7 @@ body {
     border: 2px solid #00e5ff;
 
     box-shadow:
-        0 0 15px #00c8ff;
+        0 0 10px #00c8ff;
 }
 
 /* ==========================================
@@ -370,36 +447,39 @@ body {
 ========================================== */
 
 .now-playing {
-    margin-top: 20px;
+    margin-top: 10px;
     text-align: center;
 }
 
 .now-playing strong {
     display: block;
-    font-size: 18px;
+    font-size: 14px;
 }
 
 .now-playing span {
     display: block;
-    margin-top: 5px;
 
+    margin-top: 3px;
+
+    font-size: 11px;
     color: #9db8ca;
-    font-size: 13px;
 }
 
 /* ==========================================
-   COMMANDES RADIO
+   LECTEUR RADIO
 ========================================== */
 
 .player-controls {
     display: flex;
+
     justify-content: center;
-    margin-top: 20px;
+
+    margin-top: 10px;
 }
 
 #playPause {
-    width: 85px;
-    height: 85px;
+    width: 58px;
+    height: 58px;
 
     border-radius: 50%;
     border: 3px solid #00d9ff;
@@ -407,118 +487,65 @@ body {
     background: #031522;
     color: white;
 
-    font-size: 40px;
+    font-size: 28px;
+
     cursor: pointer;
 
     box-shadow:
-        0 0 20px rgba(0, 200, 255, 0.5);
-
-    transition: 0.2s;
-}
-
-#playPause:hover {
-    box-shadow:
-        0 0 30px rgba(0, 200, 255, 0.8);
-}
-
-#playPause:active {
-    transform: scale(0.95);
+        0 0 12px rgba(0, 200, 255, 0.5);
 }
 
 /* ==========================================
-   ADAPTATION PETITS ÉCRANS
+   EFFETS DES BOUTONS
+========================================== */
+
+.trip-btn:not(:disabled):active,
+#resetTrip:active,
+#playPause:active,
+.station:active {
+    transform: scale(0.96);
+}
+
+/* ==========================================
+   ADAPTATION IPHONE 13 PRO
 ========================================== */
 
 @media (max-width: 390px) {
 
     .dashboard {
-        padding: 10px;
+        padding: 6px;
     }
 
-    .clock {
-        font-size: 38px;
+    .header,
+    .trip-panel,
+    .weather-panel,
+    .radio-panel {
+        margin-bottom: 6px;
     }
 
     .trip-grid {
-        gap: 8px;
-    }
-
-    .trip-item {
-        padding: 8px 3px;
+        gap: 5px;
     }
 
     .trip-item > strong {
-        font-size: 22px;
+        font-size: 18px;
     }
 
     .compass-item {
-        gap: 6px;
+        gap: 5px;
     }
 
     .station {
-        font-size: 10px;
-        height: 60px;
+        font-size: 9px;
     }
 
     .weather-details {
-        font-size: 12px;
+        font-size: 10px;
     }
 
-}/* ==========================================
-   VELEC DASHBOARD 1.3
-   COMMANDES DE RANDONNÉE
+}
+
+/* ==========================================
+   FIN DU CSS
+   VELEC DASHBOARD 1.5
 ========================================== */
-
-.trip-controls {
-    display: flex;
-    gap: 8px;
-    margin-top: 15px;
-}
-
-.trip-btn {
-    flex: 1;
-    min-width: 0;
-
-    padding: 12px 5px;
-
-    border-radius: 12px;
-    border: 1px solid;
-
-    color: white;
-    font-size: 13px;
-    font-weight: bold;
-
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.start-btn {
-    background: #064d2b;
-    border-color: #00d46a;
-}
-
-.pause-btn {
-    background: #6b4300;
-    border-color: #ffae00;
-}
-
-.stop-btn {
-    background: #650b19;
-    border-color: #ff4055;
-}
-
-.trip-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-}
-
-.trip-status {
-    text-align: center;
-    margin-top: 12px;
-    font-size: 13px;
-    color: #9db8ca;
-}
-
-.trip-btn:not(:disabled):active {
-    transform: scale(0.96);
-}
