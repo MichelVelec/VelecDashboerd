@@ -1,22 +1,17 @@
 /* ==========================================
-   VELEC DASHBOARD 2.0
-   Interface equilibree
+   VELEC DASHBOARD 2.2
    iPhone 13 Pro - Portrait
 ========================================== */
+
+/* CONFIGURATION GENERALE */
 
 * {
     box-sizing: border-box;
 }
 
-html {
-    margin: 0;
-    padding: 0;
-    background: #02070d;
-}
-
+html,
 body {
     margin: 0;
-    padding: 0;
     background: #02070d;
     color: white;
     font-family: Arial, Helvetica, sans-serif;
@@ -28,15 +23,23 @@ button {
     touch-action: manipulation;
 }
 
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+
+/* CONTENEUR PRINCIPAL */
+
 .dashboard {
     width: 100%;
     max-width: 430px;
-    min-height: 100vh;
     min-height: 100dvh;
 
-    margin: 0 auto;
-
+    margin: auto;
     padding: 8px;
+
     padding-top: max(
         12px,
         calc(env(safe-area-inset-top, 0px) + 6px)
@@ -48,19 +51,16 @@ button {
     );
 
     background: linear-gradient(
-        180deg,
         #02070d,
         #061522,
         #02070d
     );
 }
 
+
 /* PANNEAUX */
 
-.header,
-.trip-panel,
-.weather-panel,
-.radio-panel {
+.panel {
     background: linear-gradient(
         145deg,
         #071421,
@@ -74,9 +74,10 @@ button {
     margin-bottom: 6px;
 
     box-shadow:
-        0 0 10px rgba(0, 191, 255, 0.20),
-        inset 0 0 12px rgba(0, 191, 255, 0.06);
+        0 0 10px #00bfff33,
+        inset 0 0 12px #00bfff10;
 }
+
 
 /* HORLOGE */
 
@@ -87,13 +88,13 @@ button {
     border-top: 2px solid #00c8ff;
 
     box-shadow:
-        0 -2px 12px rgba(0, 200, 255, 0.35),
-        0 0 10px rgba(0, 191, 255, 0.20);
+        0 -2px 12px #00c8ff55,
+        0 0 10px #00bfff33;
 }
 
 .clock {
     font-size: 46px;
-    font-weight: bold;
+    font-weight: 700;
     line-height: 1.1;
 }
 
@@ -103,48 +104,44 @@ button {
     margin-top: 3px;
 }
 
+
 /* RANDONNEE */
 
 .trip-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
 }
 
 .trip-item {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 
     min-width: 0;
-    min-height: 82px;
+    min-height: 92px;
     padding: 5px 3px;
 
-    background: rgba(0, 40, 65, 0.35);
-    border: 1px solid rgba(0, 200, 255, 0.30);
+    background: #00284159;
+
+    border: 1px solid #00c8ff4d;
     border-radius: 13px;
 
     text-align: center;
 }
 
 .trip-item > span {
-    display: block;
-    margin-bottom: 4px;
     font-size: 13px;
-    color: #9db8ca;
+    color: #a9c9dc;
+    margin-bottom: 4px;
 }
 
 .trip-item > strong {
-    display: block;
     font-size: 25px;
-    color: white;
+    white-space: nowrap;
 }
 
-.trip-item small {
-    font-size: 12px;
-    color: #9db8ca;
-}
 
 /* BOUSSOLE */
 
@@ -155,6 +152,7 @@ button {
 
 .compass {
     position: relative;
+
     width: 75px;
     height: 75px;
     flex-shrink: 0;
@@ -162,8 +160,7 @@ button {
     border: 2px solid #00c8ff;
     border-radius: 50%;
 
-    box-shadow:
-        0 0 13px rgba(0, 200, 255, 0.55);
+    box-shadow: 0 0 13px #00c8ff8c;
 }
 
 .compass span {
@@ -194,8 +191,10 @@ button {
 
 .needle {
     position: absolute;
+
     width: 4px;
     height: 48px;
+
     top: 12px;
     left: 50%;
 
@@ -205,8 +204,7 @@ button {
     );
 
     transform:
-        translateX(-50%)
-        rotate(45deg);
+        translateX(-50%) rotate(0deg);
 
     border-radius: 5px;
 }
@@ -226,6 +224,7 @@ button {
     color: #9db8ca;
 }
 
+
 /* COMMANDES RANDONNEE */
 
 .trip-controls {
@@ -238,14 +237,16 @@ button {
     flex: 1;
     min-width: 0;
     min-height: 42px;
+
     padding: 8px 3px;
 
-    border-radius: 11px;
     border: 1px solid;
+    border-radius: 11px;
 
     color: white;
     font-size: 13px;
     font-weight: bold;
+
     cursor: pointer;
 }
 
@@ -269,12 +270,12 @@ button {
     cursor: not-allowed;
 }
 
+
 /* STATUT ET NOUVEAU TRAJET */
 
 .trip-footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     margin-top: 8px;
 }
@@ -282,6 +283,7 @@ button {
 #tripStatus {
     flex: 1;
     min-width: 0;
+
     text-align: center;
     font-size: 12px;
     color: #c7d9e6;
@@ -291,10 +293,10 @@ button {
     flex: 1.5;
     min-width: 0;
     min-height: 42px;
+
     padding: 7px 5px;
 
     background: linear-gradient(
-        180deg,
         #063d5e,
         #021b2d
     );
@@ -307,36 +309,142 @@ button {
     font-weight: bold;
 
     box-shadow: 0 0 9px #007fb0;
+
     cursor: pointer;
 }
 
-/* METEO COMPACTE */
+
+/* METEO */
 
 .weather-panel {
+    padding: 8px;
+}
+
+.weather-current {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 7px 12px;
 }
 
 .weather-main {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 3px;
-    font-size: 14px;
+    gap: 7px;
+    min-width: 0;
+}
+
+.weather-main #weatherIcon {
+    font-size: 28px;
+}
+
+.weather-main .city {
+    display: block;
+    font-size: 12px;
+    color: #b9d5e7;
 }
 
 .weather-main strong {
+    display: block;
     font-size: 30px;
 }
 
 .weather-details {
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.5;
     color: #c7d9e6;
+    white-space: nowrap;
 }
+
+
+/* PREVISIONS CINQ HEURES */
+
+.forecast {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 3px;
+    margin-top: 7px;
+}
+
+.hour {
+    min-width: 0;
+
+    padding: 5px 1px 4px;
+
+    border: 1px solid #0b7db5;
+    border-radius: 9px;
+
+    text-align: center;
+    background: #00284155;
+}
+
+.hour .hour-time,
+.hour .hour-temp,
+.hour .hour-rain {
+    display: block;
+}
+
+.hour-time {
+    font-size: 11px;
+    color: #c7d9e6;
+}
+
+.hour-icon {
+    display: block;
+    font-size: 19px;
+    margin: 2px 0;
+}
+
+.hour-temp {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.hour-rain {
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.rain-low {
+    color: #62e7a0;
+}
+
+.rain-mid {
+    color: #ffd166;
+}
+
+.rain-high {
+    color: #ff7878;
+}
+
+.loading {
+    grid-column: 1 / -1;
+
+    text-align: center;
+    color: #9db8ca;
+    font-size: 12px;
+    padding: 8px;
+}
+
+.weather-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+
+    margin-top: 5px;
+
+    color: #9db8ca;
+    font-size: 9px;
+}
+
+.weather-footer a {
+    color: #9dcfe6;
+    text-decoration: none;
+}
+
 
 /* RADIO */
 
@@ -346,8 +454,8 @@ button {
 
 .radio-panel h2 {
     margin: 0 0 8px;
-    font-size: 18px;
     text-align: center;
+    font-size: 18px;
 }
 
 .stations {
@@ -358,6 +466,7 @@ button {
 .station {
     flex: 1;
     min-width: 0;
+
     height: 58px;
     padding: 4px 1px;
 
@@ -398,12 +507,14 @@ button {
     box-shadow: 0 0 12px #00c8ff;
 }
 
-/* LECTEUR RADIO HORIZONTAL */
+
+/* LECTEUR RADIO */
 
 .radio-player {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     gap: 10px;
     margin-top: 9px;
 }
@@ -423,13 +534,13 @@ button {
 .now-playing span {
     display: block;
     margin-top: 4px;
-    font-size: 12px;
+
+    font-size: 11px;
     color: #9db8ca;
 }
 
 .player-controls {
     display: flex;
-    justify-content: center;
     flex-shrink: 0;
 }
 
@@ -437,18 +548,19 @@ button {
     width: 64px;
     height: 64px;
 
-    border-radius: 50%;
     border: 3px solid #00d9ff;
+    border-radius: 50%;
 
     background: #031522;
     color: white;
+
     font-size: 30px;
 
-    cursor: pointer;
+    box-shadow: 0 0 14px #00c8ff8c;
 
-    box-shadow:
-        0 0 14px rgba(0, 200, 255, 0.55);
+    cursor: pointer;
 }
+
 
 /* INTERACTIONS */
 
@@ -459,10 +571,6 @@ button {
     transform: scale(0.96);
 }
 
-button:focus-visible {
-    outline: 2px solid white;
-    outline-offset: 3px;
-}
 
 /* PETITS ECRANS */
 
@@ -486,10 +594,66 @@ button:focus-visible {
     }
 
     .weather-details {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .trip-btn {
         font-size: 12px;
+    }
+}
+
+
+/* ECRANS MOINS HAUTS */
+
+@media (max-height: 740px) {
+
+    .dashboard {
+        padding-top: max(
+            8px,
+            env(safe-area-inset-top, 0px)
+        );
+    }
+
+    .panel {
+        margin-bottom: 4px;
+        padding: 7px;
+    }
+
+    .trip-item {
+        min-height: 80px;
+    }
+
+    .clock {
+        font-size: 42px;
+    }
+
+    .date {
+        font-size: 13px;
+    }
+
+    .station {
+        height: 48px;
+    }
+
+    .forecast {
+        margin-top: 4px;
+    }
+
+    .hour {
+        padding: 3px 1px;
+    }
+
+    .hour-icon {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .radio-player {
+        margin-top: 5px;
+    }
+
+    #playPause {
+        width: 54px;
+        height: 54px;
     }
 }

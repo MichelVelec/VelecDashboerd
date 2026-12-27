@@ -1,53 +1,29 @@
 /* ==========================================
-   VELEC DASHBOARD
-   VERSION 2.1
-   GPS REEL - IPHONE 13 PRO
+   VELEC DASHBOARD 2.2
+   Chronometre, GPS et meteo horaire
 ========================================== */
 
 "use strict";
 
-/* ==========================================
-   ELEMENTS HTML
-========================================== */
 
-const clockDisplay =
-    document.getElementById("clock");
+/* ELEMENTS HTML */
 
-const dateDisplay =
-    document.getElementById("date");
+const el = id => document.getElementById(id);
 
-const durationDisplay =
-    document.getElementById("duration");
+const clock = el("clock");
+const date = el("date");
+const duration = el("duration");
+const direction = el("direction");
+const degrees = el("degrees");
 
-const distanceDisplay =
-    document.getElementById("distance");
+const needle = document.querySelector(".needle");
 
-const speedDisplay =
-    document.getElementById("speed");
+const start = el("startTrip");
+const pause = el("pauseTrip");
+const stop = el("stopTrip");
+const reset = el("resetTrip");
 
-const directionDisplay =
-    document.getElementById("direction");
-
-const degreesDisplay =
-    document.getElementById("degrees");
-
-const compassNeedle =
-    document.querySelector(".needle");
-
-const startButton =
-    document.getElementById("startTrip");
-
-const pauseButton =
-    document.getElementById("pauseTrip");
-
-const stopButton =
-    document.getElementById("stopTrip");
-
-const resetButton =
-    document.getElementById("resetTrip");
-
-const tripStatus =
-    document.getElementById("tripStatus");
+const status = el("tripStatus");
 
 
 /* ==========================================
@@ -58,24 +34,27 @@ function updateClock() {
 
     const now = new Date();
 
-    clockDisplay.textContent =
-        now.toLocaleTimeString("fr-CA", {
+    clock.textContent = now.toLocaleTimeString(
+        "fr-CA",
+        {
             hour: "2-digit",
             minute: "2-digit",
             hour12: false
-        });
+        }
+    );
 
-    const date =
-        now.toLocaleDateString("fr-CA", {
+    const d = now.toLocaleDateString(
+        "fr-CA",
+        {
             weekday: "long",
             day: "numeric",
             month: "long",
             year: "numeric"
-        });
+        }
+    );
 
-    dateDisplay.textContent =
-        date.charAt(0).toUpperCase() +
-        date.slice(1);
+    date.textContent =
+        d[0].toUpperCase() + d.slice(1);
 }
 
 updateClock();
@@ -84,395 +63,248 @@ setInterval(updateClock, 1000);
 
 
 /* ==========================================
-   VARIABLES RANDONNEE
+   VARIABLES DU TRAJET
 ========================================== */
 
-let tripState = "ready";
+let state = "ready";
 
-let tripStartTime = null;
+let segmentStart = 0;
+let elapsedStored = 0;
 
-let elapsedBeforePause = 0;
-
-let tripDistance = 0;
-
-let currentSpeed = 0;
-
-let currentHeading = null;
-
-let gpsWatchId = null;
-
+let watchId = null;
 let lastPosition = null;
 
 let gpsMessage = "";
 
 
 /* ==========================================
-   PARAMETRES GPS
-========================================== */
-
-/*
-   Precision maximale acceptee : 35 m
-
-   Vitesse maximale acceptee : 60 km/h
-
-   Distance minimale entre deux positions : 5 m
-
-   Ces valeurs sont des filtres de depart.
-   Nous les ajusterons apres les essais.
-*/
-
-const MAX_ACCURACY = 35;
-
-const MAX_SPEED = 60;
-
-const MIN_DISTANCE = 5;
-
-
-/* ==========================================
    CHRONOMETRE
 ========================================== */
 
-function getElapsedTime() {
+function elapsed() {
 
-    if (tripState === "running") {
-
-        return elapsedBeforePause +
-            (Date.now() - tripStartTime);
-    }
-
-    return elapsedBeforePause;
+    return elapsedStored +
+        (state === "running"
+            ? Date.now() - segmentStart
+            : 0);
 }
 
 
 function updateDuration() {
 
-    const elapsed =
-        Math.max(0, getElapsedTime());
+    const seconds = Math.floor(
+        Math.max(0, elapsed()) / 1000
+    );
 
-    const totalSeconds =
-        Math.floor(elapsed / 1000);
+    const h = Math.floor(seconds / 3600);
 
-    const hours =
-        Math.floor(totalSeconds / 3600);
+    const m = Math.floor(
+        (seconds % 3600) / 60
+    );
 
-    const minutes =
-        Math.floor((totalSeconds % 3600) / 60);
+    const s = seconds % 60;
 
-    const seconds =
-        totalSeconds % 60;
-
-    durationDisplay.textContent =
-        String(hours).padStart(2, "0") + ":" +
-        String(minutes).padStart(2, "0") + ":" +
-        String(seconds).padStart(2, "0");
+    duration.textContent = [h, m, s]
+        .map(n => String(n).padStart(2, "0"))
+        .join(":");
 }
-
-updateDuration();
 
 setInterval(updateDuration, 1000);
 
-
-/* ==========================================
-   AFFICHAGE DISTANCE ET VITESSE
-========================================== */
-
-function updateTripDisplay() {
-
-    distanceDisplay.textContent =
-        tripDistance
-            .toFixed(1)
-            .replace(".", ",") + " km";
-
-    speedDisplay.textContent =
-        currentSpeed
-            .toFixed(1)
-            .replace(".", ",");
-}
-
-updateTripDisplay();
+updateDuration();
 
 
 /* ==========================================
-   CALCUL DISTANCE GPS
-   FORMULE HAVERSINE
+   ETAT DES BOUTONS
 ========================================== */
 
-function calculateDistance(lat1, lon1, lat2, lon2) {
+function buttons() {
 
-    const R = 6371000;
+    start.disabled = state !== "ready";
 
-    const toRadians =
-        degrees => degrees * Math.PI / 180;
+    pause.disabled =
+        !["running", "paused"].includes(state);
 
-    const dLat =
-        toRadians(lat2 - lat1);
+    stop.disabled =
+        !["running", "paused"].includes(state);
 
-    const dLon =
-        toRadians(lon2 - lon1);
+    pause.textContent =
+        state === "paused"
+            ? "▶ Reprendre"
+            : "⏸ Pause";
 
-    const a =
-        Math.sin(dLat / 2) ** 2 +
+    const messages = {
+        ready: "Prêt à partir",
+        paused: "Trajet en pause",
+        finished: "Trajet terminé"
+    };
 
-        Math.cos(toRadians(lat1)) *
-        Math.cos(toRadians(lat2)) *
-
-        Math.sin(dLon / 2) ** 2;
-
-    const c =
-        2 * Math.atan2(
-            Math.sqrt(a),
-            Math.sqrt(1 - a)
-        );
-
-    return R * c;
+    status.textContent =
+        state === "running"
+            ? (gpsMessage || "Trajet en cours")
+            : messages[state];
 }
 
 
 /* ==========================================
-   CALCUL DIRECTION GPS
+   CALCUL DU CAP GPS
 ========================================== */
 
-function calculateHeading(lat1, lon1, lat2, lon2) {
+function bearing(a, b) {
 
-    const toRadians =
-        degrees => degrees * Math.PI / 180;
+    const rad = Math.PI / 180;
 
-    const lat1Rad = toRadians(lat1);
-    const lat2Rad = toRadians(lat2);
+    const lat1 = a.latitude * rad;
+    const lat2 = b.latitude * rad;
 
-    const dLon =
-        toRadians(lon2 - lon1);
+    const dl =
+        (b.longitude - a.longitude) * rad;
 
     const y =
-        Math.sin(dLon) *
-        Math.cos(lat2Rad);
+        Math.sin(dl) * Math.cos(lat2);
 
     const x =
-        Math.cos(lat1Rad) *
-        Math.sin(lat2Rad) -
+        Math.cos(lat1) * Math.sin(lat2) -
+        Math.sin(lat1) *
+        Math.cos(lat2) *
+        Math.cos(dl);
 
-        Math.sin(lat1Rad) *
-        Math.cos(lat2Rad) *
-        Math.cos(dLon);
-
-    const heading =
-        Math.atan2(y, x) * 180 / Math.PI;
-
-    return (heading + 360) % 360;
+    return (
+        Math.atan2(y, x) * 180 / Math.PI + 360
+    ) % 360;
 }
 
 
 /* ==========================================
-   POINTS CARDINAUX
+   DISTANCE ENTRE DEUX POINTS GPS
+   UTILISEE POUR FILTRER LES DEPLACEMENTS
 ========================================== */
 
-function getCardinalDirection(degrees) {
+function haversine(a, b) {
 
-    const directions = [
+    const rad = Math.PI / 180;
+
+    const dl =
+        (b.latitude - a.latitude) * rad;
+
+    const doLon =
+        (b.longitude - a.longitude) * rad;
+
+    const x =
+        Math.sin(dl / 2) ** 2 +
+
+        Math.cos(a.latitude * rad) *
+        Math.cos(b.latitude * rad) *
+        Math.sin(doLon / 2) ** 2;
+
+    return 6371000 * 2 * Math.atan2(
+        Math.sqrt(x),
+        Math.sqrt(Math.max(0, 1 - x))
+    );
+}
+
+
+/* ==========================================
+   AFFICHAGE BOUSSOLE
+========================================== */
+
+function showHeading(deg) {
+
+    if (!Number.isFinite(deg)) {
+        return;
+    }
+
+    const names = [
         "N", "NE", "E", "SE",
         "S", "SO", "O", "NO"
     ];
 
-    const index =
-        Math.round(degrees / 45) % 8;
+    direction.textContent =
+        names[Math.round(deg / 45) % 8];
 
-    return directions[index];
+    degrees.textContent =
+        Math.round(deg) + "°";
+
+    needle.style.transform =
+        `translateX(-50%) rotate(${deg}deg)`;
 }
 
 
 /* ==========================================
-   MISE A JOUR BOUSSOLE
+   RECEPTION GPS
 ========================================== */
 
-function updateCompass(heading) {
+function gpsSuccess(p) {
 
-    if (!Number.isFinite(heading)) {
+    if (state !== "running") {
         return;
     }
 
-    currentHeading = heading;
-
-    directionDisplay.textContent =
-        getCardinalDirection(heading);
-
-    degreesDisplay.textContent =
-        Math.round(heading) + "°";
-
-    /*
-       L'aiguille CSS pointe initialement
-       a 45 degres.
-
-       On compense cet angle pour afficher
-       le cap GPS reel.
-    */
-
-    compassNeedle.style.transform =
-        "translateX(-50%) rotate(" +
-        (heading - 45) +
-        "deg)";
-}
-
-
-/* ==========================================
-   TRAITEMENT DES POSITIONS GPS
-========================================== */
-
-function handleGPSPosition(position) {
-
-    if (tripState !== "running") {
-        return;
-    }
-
-    const coords = position.coords;
-
-    const accuracy = coords.accuracy;
+    const c = p.coords;
 
     if (
-        !Number.isFinite(accuracy) ||
-        accuracy > MAX_ACCURACY
+        !Number.isFinite(c.accuracy) ||
+        c.accuracy > 35
     ) {
 
-        gpsMessage = "GPS : précision insuffisante";
+        gpsMessage =
+            "GPS : précision insuffisante";
 
-        updateTripButtons();
-
+        buttons();
         return;
     }
-
-    const currentPosition = {
-
-        latitude: coords.latitude,
-
-        longitude: coords.longitude,
-
-        timestamp: position.timestamp
-    };
 
     gpsMessage = "";
 
-    if (lastPosition === null) {
+    const now = {
+        latitude: c.latitude,
+        longitude: c.longitude,
+        timestamp: p.timestamp
+    };
 
-        lastPosition = currentPosition;
+    if (lastPosition) {
 
-        updateTripButtons();
+        const meters =
+            haversine(lastPosition, now);
 
-        return;
-    }
+        const seconds =
+            (now.timestamp -
+             lastPosition.timestamp) / 1000;
 
-    const distanceMeters =
-        calculateDistance(
-            lastPosition.latitude,
-            lastPosition.longitude,
-            currentPosition.latitude,
-            currentPosition.longitude
-        );
+        if (seconds > 0 && meters >= 5) {
 
-    const elapsedSeconds =
-        (currentPosition.timestamp -
-         lastPosition.timestamp) / 1000;
+            const kmh =
+                meters / seconds * 3.6;
 
-    if (elapsedSeconds <= 0) {
-        return;
-    }
+            if (kmh <= 60) {
 
-    /*
-       Ignore les variations trop petites
-       pour limiter les mouvements GPS
-       lorsque le velo est immobile.
-    */
+                const head =
+                    Number.isFinite(c.heading) &&
+                    c.heading >= 0
 
-    if (distanceMeters < MIN_DISTANCE) {
+                    ? c.heading
 
-        if (
-            coords.speed !== null &&
-            Number.isFinite(coords.speed)
+                    : bearing(lastPosition, now);
+
+                showHeading(head);
+            }
+
+            lastPosition = now;
+
+        } else if (
+            seconds > 0 &&
+            seconds > 30
         ) {
 
-            currentSpeed =
-                Math.min(
-                    Math.max(coords.speed * 3.6, 0),
-                    MAX_SPEED
-                );
-
-            updateTripDisplay();
+            lastPosition = now;
         }
 
-        return;
-    }
-
-    const calculatedSpeed =
-        (distanceMeters / elapsedSeconds) * 3.6;
-
-    /*
-       Rejette les sauts GPS manifestement
-       incompatibles avec une randonnée.
-    */
-
-    if (calculatedSpeed > MAX_SPEED) {
-
-        lastPosition = currentPosition;
-
-        return;
-    }
-
-    /*
-       Distance totale en kilometres.
-    */
-
-    tripDistance += distanceMeters / 1000;
-
-    /*
-       Utilise la vitesse GPS native
-       lorsqu'elle est disponible.
-    */
-
-    if (
-        coords.speed !== null &&
-        Number.isFinite(coords.speed) &&
-        coords.speed >= 0
-    ) {
-
-        currentSpeed = coords.speed * 3.6;
-
     } else {
 
-        currentSpeed = calculatedSpeed;
+        lastPosition = now;
     }
 
-    currentSpeed =
-        Math.min(currentSpeed, MAX_SPEED);
-
-    /*
-       Direction du deplacement.
-    */
-
-    let heading = null;
-
-    if (
-        coords.heading !== null &&
-        Number.isFinite(coords.heading) &&
-        coords.heading >= 0
-    ) {
-
-        heading = coords.heading;
-
-    } else {
-
-        heading = calculateHeading(
-            lastPosition.latitude,
-            lastPosition.longitude,
-            currentPosition.latitude,
-            currentPosition.longitude
-        );
-    }
-
-    updateCompass(heading);
-
-    lastPosition = currentPosition;
-
-    updateTripDisplay();
-
-    updateTripButtons();
+    buttons();
 }
 
 
@@ -480,48 +312,43 @@ function handleGPSPosition(position) {
    ERREURS GPS
 ========================================== */
 
-function handleGPSError(error) {
+function gpsError(err) {
 
-    if (tripState !== "running") {
+    if (state !== "running") {
         return;
     }
 
-    switch (error.code) {
+    const messages = {
+        1: "GPS : autorisation refusée",
+        2: "GPS : position indisponible",
+        3: "GPS : délai dépassé"
+    };
 
-        case 1:
-            gpsMessage = "GPS : autorisation refusée";
-            break;
+    gpsMessage =
+        messages[err.code] || "GPS : erreur";
 
-        case 2:
-            gpsMessage = "GPS : position indisponible";
-            break;
-
-        case 3:
-            gpsMessage = "GPS : délai dépassé";
-            break;
-
-        default:
-            gpsMessage = "GPS : erreur inconnue";
-    }
-
-    updateTripButtons();
+    buttons();
 }
 
 
 /* ==========================================
-   DEMARRER GPS
+   DEMARRER ET ARRETER GPS
 ========================================== */
 
-function startGPS() {
+function stopGPS() {
 
-    if (!navigator.geolocation) {
+    if (watchId !== null) {
 
-        gpsMessage = "GPS non disponible";
+        navigator.geolocation.clearWatch(
+            watchId
+        );
 
-        updateTripButtons();
-
-        return;
+        watchId = null;
     }
+}
+
+
+function startGPS() {
 
     stopGPS();
 
@@ -529,20 +356,23 @@ function startGPS() {
 
     gpsMessage = "Recherche GPS...";
 
-    updateTripButtons();
+    buttons();
 
-    gpsWatchId =
+    if (!navigator.geolocation) {
+
+        gpsMessage = "GPS non disponible";
+
+        buttons();
+        return;
+    }
+
+    watchId =
         navigator.geolocation.watchPosition(
-
-            handleGPSPosition,
-
-            handleGPSError,
-
+            gpsSuccess,
+            gpsError,
             {
                 enableHighAccuracy: true,
-
                 maximumAge: 0,
-
                 timeout: 15000
             }
         );
@@ -550,124 +380,53 @@ function startGPS() {
 
 
 /* ==========================================
-   ARRETER GPS
-========================================== */
-
-function stopGPS() {
-
-    if (gpsWatchId !== null) {
-
-        navigator.geolocation.clearWatch(
-            gpsWatchId
-        );
-
-        gpsWatchId = null;
-    }
-}
-
-
-/* ==========================================
-   MISE A JOUR DES BOUTONS
-========================================== */
-
-function updateTripButtons() {
-
-    startButton.disabled =
-        tripState !== "ready";
-
-    pauseButton.disabled =
-        tripState !== "running" &&
-        tripState !== "paused";
-
-    stopButton.disabled =
-        tripState !== "running" &&
-        tripState !== "paused";
-
-    if (tripState === "ready") {
-
-        tripStatus.textContent = "Prêt à partir";
-
-        pauseButton.textContent = "⏸ Pause";
-    }
-
-    if (tripState === "running") {
-
-        tripStatus.textContent =
-            gpsMessage || "Trajet en cours";
-
-        pauseButton.textContent = "⏸ Pause";
-    }
-
-    if (tripState === "paused") {
-
-        tripStatus.textContent = "Trajet en pause";
-
-        pauseButton.textContent = "▶ Reprendre";
-    }
-
-    if (tripState === "finished") {
-
-        tripStatus.textContent = "Trajet terminé";
-
-        pauseButton.textContent = "⏸ Pause";
-    }
-}
-
-updateTripButtons();
-
-
-/* ==========================================
    DEMARRER RANDONNEE
 ========================================== */
 
-startButton.addEventListener("click", function() {
+start.addEventListener("click", () => {
 
-    if (tripState !== "ready") {
+    if (state !== "ready") {
         return;
     }
 
-    tripStartTime = Date.now();
+    segmentStart = Date.now();
 
-    tripState = "running";
-
-    updateTripButtons();
+    state = "running";
 
     startGPS();
+
+    buttons();
 });
 
 
 /* ==========================================
-   PAUSE / REPRENDRE
+   PAUSE ET REPRENDRE
 ========================================== */
 
-pauseButton.addEventListener("click", function() {
+pause.addEventListener("click", () => {
 
-    if (tripState === "running") {
+    if (state === "running") {
 
-        elapsedBeforePause = getElapsedTime();
+        elapsedStored = elapsed();
 
-        tripState = "paused";
+        state = "paused";
 
         stopGPS();
 
         lastPosition = null;
 
-        currentSpeed = 0;
+    } else if (state === "paused") {
 
-        updateTripDisplay();
+        segmentStart = Date.now();
 
-    } else if (tripState === "paused") {
-
-        tripStartTime = Date.now();
-
-        tripState = "running";
+        state = "running";
 
         startGPS();
     }
 
     updateDuration();
 
-    updateTripButtons();
+    buttons();
 });
 
 
@@ -675,28 +434,23 @@ pauseButton.addEventListener("click", function() {
    TERMINER RANDONNEE
 ========================================== */
 
-stopButton.addEventListener("click", function() {
+stop.addEventListener("click", () => {
 
     if (
-        tripState !== "running" &&
-        tripState !== "paused"
+        !["running", "paused"].includes(state)
     ) {
         return;
     }
 
-    elapsedBeforePause = getElapsedTime();
+    elapsedStored = elapsed();
 
-    tripState = "finished";
+    state = "finished";
 
     stopGPS();
 
-    currentSpeed = 0;
-
     updateDuration();
 
-    updateTripDisplay();
-
-    updateTripButtons();
+    buttons();
 });
 
 
@@ -704,87 +458,288 @@ stopButton.addEventListener("click", function() {
    NOUVEAU TRAJET
 ========================================== */
 
-resetButton.addEventListener("click", function() {
+reset.addEventListener("click", () => {
 
-    const confirmation = confirm(
-        "Voulez-vous commencer un nouveau trajet ?"
-    );
-
-    if (!confirmation) {
+    if (!confirm(
+        "Remettre le chronomètre à zéro et préparer un nouveau trajet ?"
+    )) {
         return;
     }
 
     stopGPS();
 
-    tripState = "ready";
+    state = "ready";
 
-    tripStartTime = null;
-
-    elapsedBeforePause = 0;
-
-    tripDistance = 0;
-
-    currentSpeed = 0;
-
-    currentHeading = null;
+    elapsedStored = 0;
+    segmentStart = 0;
 
     lastPosition = null;
-
     gpsMessage = "";
 
-    directionDisplay.textContent = "--";
+    direction.textContent = "--";
+    degrees.textContent = "--°";
 
-    degreesDisplay.textContent = "--°";
-
-    compassNeedle.style.transform =
+    needle.style.transform =
         "translateX(-50%) rotate(0deg)";
 
     updateDuration();
 
-    updateTripDisplay();
-
-    updateTripButtons();
+    buttons();
 });
+
+buttons();
 
 
 /* ==========================================
-   STATIONS DE RADIO
-   SELECTION VISUELLE
+   METEO DE QUEBEC
 ========================================== */
 
-const stations = [
+const WEATHER_URL =
+    "https://api.open-meteo.com/v1/forecast" +
+    "?latitude=46.8139" +
+    "&longitude=-71.2080" +
+    "&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code" +
+    "&hourly=temperature_2m,precipitation_probability,weather_code" +
+    "&timezone=America%2FToronto" +
+    "&forecast_days=2";
 
+
+/* ICONES METEO */
+
+function icon(code) {
+
+    if (code === 0) return "☀️";
+
+    if ([1, 2].includes(code)) return "🌤️";
+
+    if (code === 3) return "☁️";
+
+    if ([45, 48].includes(code)) return "🌫️";
+
+    if ([51, 53, 55, 56, 57].includes(code))
+        return "🌦️";
+
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code))
+        return "🌧️";
+
+    if ([71, 73, 75, 77, 85, 86].includes(code))
+        return "🌨️";
+
+    if ([95, 96, 99].includes(code))
+        return "⛈️";
+
+    return "🌤️";
+}
+
+
+/* COULEUR DU RISQUE DE PLUIE */
+
+function rainClass(n) {
+
+    if (n <= 20) return "rain-low";
+
+    if (n <= 50) return "rain-mid";
+
+    return "rain-high";
+}
+
+
+/* FORMATAGE DES VALEURS */
+
+function roundUnit(v, unit) {
+
+    return Number.isFinite(v)
+        ? `${Math.round(v)}${unit}`
+        : `--${unit}`;
+}
+
+
+/* PLUIE POUR L'HEURE ACTUELLE */
+
+function setRainCurrent(hourly, currentTime) {
+
+    const i = hourly.time.findIndex(
+        t => t.slice(0, 13) ===
+             currentTime.slice(0, 13)
+    );
+
+    const val =
+        hourly.precipitation_probability[i];
+
+    el("rainChance").textContent =
+        roundUnit(val, "%");
+}
+
+
+/* ==========================================
+   PREVISIONS CINQ PROCHAINES HEURES
+========================================== */
+
+function renderForecast(hourly, currentTime) {
+
+    const grid = el("forecast");
+
+    grid.replaceChildren();
+
+    const startIndex = hourly.time.findIndex(
+        t => t > currentTime.slice(0, 13) + ":59"
+    );
+
+    if (startIndex < 0) {
+        throw Error(
+            "Prévisions horaires indisponibles"
+        );
+    }
+
+    for (
+        let i = startIndex;
+        i < Math.min(startIndex + 5, hourly.time.length);
+        i++
+    ) {
+
+        const hour =
+            hourly.time[i].slice(11, 13);
+
+        const temp =
+            hourly.temperature_2m[i];
+
+        const rain =
+            hourly.precipitation_probability[i];
+
+        const code =
+            hourly.weather_code[i];
+
+        const item =
+            document.createElement("div");
+
+        item.className = "hour";
+
+        item.innerHTML = `
+            <span class="hour-time">
+                ${hour} h
+            </span>
+
+            <span class="hour-icon"
+                  aria-hidden="true">
+                ${icon(code)}
+            </span>
+
+            <span class="hour-temp">
+                ${roundUnit(temp, "°")}
+            </span>
+
+            <span class="hour-rain ${rainClass(
+                Number.isFinite(rain) ? rain : 0
+            )}">
+                💧 ${roundUnit(rain, "%")}
+            </span>
+        `;
+
+        grid.append(item);
+    }
+}
+
+
+/* ==========================================
+   RECUPERATION METEO
+========================================== */
+
+async function updateWeather() {
+
+    const label = el("weatherStatus");
+
+    try {
+
+        const res = await fetch(
+            WEATHER_URL,
+            { cache: "no-store" }
+        );
+
+        if (!res.ok) {
+            throw Error("HTTP " + res.status);
+        }
+
+        const data = await res.json();
+
+        if (!data.current || !data.hourly) {
+            throw Error("Réponse incomplète");
+        }
+
+        const c = data.current;
+
+        el("temperature").textContent =
+            roundUnit(c.temperature_2m, "°C");
+
+        el("feelsLike").textContent =
+            roundUnit(c.apparent_temperature, "°C");
+
+        el("windSpeed").textContent =
+            roundUnit(c.wind_speed_10m, " km/h");
+
+        el("weatherIcon").textContent =
+            icon(c.weather_code);
+
+        setRainCurrent(
+            data.hourly,
+            c.time
+        );
+
+        renderForecast(
+            data.hourly,
+            c.time
+        );
+
+        label.textContent =
+            "Prévisions mises à jour";
+
+    } catch (e) {
+
+        label.textContent =
+            "Météo indisponible : vérifier Internet";
+
+        console.warn(
+            "Météo :",
+            e.message
+        );
+    }
+}
+
+updateWeather();
+
+setInterval(
+    updateWeather,
+    15 * 60 * 1000
+);
+
+
+/* ==========================================
+   RADIO - SELECTION VISUELLE
+========================================== */
+
+const names = [
     "CHOI Radio X 98,1 FM",
-
     "ÉNERGIE 98,9 FM",
-
     "Rouge FM 107,5",
-
     "FM93",
-
     "WKND 91,9 FM"
 ];
 
-const stationButtons =
-    document.querySelectorAll(".station");
+const stationButtons = [
+    ...document.querySelectorAll(".station")
+];
 
-let selectedStation = 0;
+stationButtons.forEach((button, i) => {
 
-stationButtons.forEach(function(button, index) {
+    button.addEventListener("click", () => {
 
-    button.addEventListener("click", function() {
-
-        selectedStation = index;
-
-        stationButtons.forEach(function(btn) {
-
-            btn.classList.remove("active");
-        });
+        stationButtons.forEach(b =>
+            b.classList.remove("active")
+        );
 
         button.classList.add("active");
 
-        document.getElementById("stationName")
-            .textContent = stations[index];
+        el("stationName").textContent =
+            names[i];
     });
 });
 
@@ -795,15 +750,15 @@ stationButtons[0].classList.add("active");
    RADIO - SIMULATION
 ========================================== */
 
-let isPlaying = false;
+let demoPlaying = false;
 
-const playPauseButton =
-    document.getElementById("playPause");
+el("playPause").addEventListener("click", () => {
 
-playPauseButton.addEventListener("click", function() {
+    demoPlaying = !demoPlaying;
 
-    isPlaying = !isPlaying;
+    el("playPause").textContent =
+        demoPlaying ? "❚❚" : "▶";
 
-    playPauseButton.textContent =
-        isPlaying ? "❚❚" : "▶";
+    el("radioStatus").textContent =
+        "Simulation seulement : aucun son diffusé";
 });
