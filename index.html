@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Velec Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- ================================= -->
+    <!-- HORLOGE ET DATE -->
+    <!-- ================================= -->
+
+    <header class="header">
+
+        <div class="clock" id="clock">
+            00:00
+        </div>
+
+        <div class="date" id="date">
+            Chargement...
+        </div>
+
+    </header>
+
+
+    <!-- ================================= -->
+    <!-- TABLEAU DE BORD RANDONNÉE -->
+    <!-- ================================= -->
+
+    <section class="trip-panel">
+
+        <div class="trip-grid">
+
+            <!-- DISTANCE -->
+
+            <div class="trip-item">
+
+                <span>📏 Distance</span>
+
+                <strong id="distance">
+                    0,0 km
+                </strong>
+
+            </div>
+
+
+            <!-- TEMPS ÉCOULÉ -->
+
+            <div class="trip-item">
+
+                <span>⏱️ Temps écoulé</span>
+
+                <strong id="duration">
+                    00:00:00
+                </strong>
+
+            </div>
+
+
+            <!-- VITESSE GPS -->
+
+            <div class="trip-item">
+
+                <span>🚀 Vitesse GPS</span>
+
+                <strong>
+                    <span id="speed">0,0</span>
+                    <small>km/h</small>
+                </strong>
+
+            </div>
+
+
+            <!-- BOUSSOLE -->
+
+            <div class="trip-item compass-item">
+
+                <div class="compass">
+
+                    <div class="needle"></div>
+
+                    <span class="north">N</span>
+                    <span class="south">S</span>
+                    <span class="east">E</span>
+                    <span class="west">O</span>
+
+                </div>
+
+                <div class="heading">
+
+                    <strong id="direction">NE</strong>
+
+                    <span id="degrees">45°</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- COMMANDES DE RANDONNÉE -->
+        <!-- ================================= -->
+
+        <div class="trip-controls">
+
+            <button id="startTrip"
+                    class="trip-btn start-btn">
+                ▶ Démarrer
+            </button>
+
+            <button id="pauseTrip"
+                    class="trip-btn pause-btn"
+                    disabled>
+                ⏸ Pause
+            </button>
+
+            <button id="stopTrip"
+                    class="trip-btn stop-btn"
+                    disabled>
+                ⏹ Terminer
+            </button>
+
+        </div>
+
+
+        <!-- STATUT DU TRAJET -->
+
+        <div class="trip-status">
+
+            <span id="tripStatus">
+                Prêt à partir
+            </span>
+
+        </div>
+
+
+        <!-- NOUVEAU TRAJET -->
+
+        <button id="resetTrip">
+            🔄 Nouveau trajet
+        </button>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- MÉTÉO -->
+    <!-- ================================= -->
+
+    <section class="weather-panel">
+
+        <div class="weather-main">
+
+            🌤️
+
+            <strong id="temperature">
+                --°C
+            </strong>
+
+        </div>
+
+        <div class="weather-details">
+
+            <div>📍 Québec</div>
+
+            <div>Ressenti : --°C</div>
+
+            <div>Vent : -- km/h</div>
+
+            <div>Pluie : --%</div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- RADIO DE QUÉBEC -->
+    <!-- ================================= -->
+
+    <section class="radio-panel">
+
+        <h2>📻 Radio de Québec</h2>
+
+        <div class="stations">
+
+            <button class="station choi">
+                CHOI<br>98,1
+            </button>
+
+            <button class="station energie">
+                ÉNERGIE<br>98,9
+            </button>
+
+            <button class="station rouge">
+                Rouge<br>107,5
+            </button>
+
+            <button class="station fm93">
+                FM93
+            </button>
+
+            <button class="station wknd">
+                WKND<br>91,9
+            </button>
+
+        </div>
+
+
+        <!-- STATION EN COURS -->
+
+        <div class="now-playing">
+
+            <strong id="stationName">
+                CHOI Radio X 98,1 FM
+            </strong>
+
+            <span>
+                En direct - Québec
+            </span>
+
+        </div>
+
+
+        <!-- COMMANDES RADIO -->
+
+        <div class="player-controls">
+
+            <button id="playPause">
+                ▶
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- ================================= -->
+<!-- JAVASCRIPT -->
+<!-- ================================= -->
+
+<script src="app.js"></script>
+
+</body>
+</html>
