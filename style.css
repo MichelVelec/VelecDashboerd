@@ -512,7 +512,7 @@ a:focus-visible {
 
 .stats-duration strong {
     display: inline-block;
-    font-size: 28px;
+    font-size: 40px;
     font-weight: bold;
     line-height: 1.1;
     margin-left: 8px;
@@ -625,3 +625,10 @@ a:focus-visible {
         0 0 12px #ff0000;
 }
 
+/* CORRECTION AFFICHAGE DUREE - PAGE 2 */
+
+#page2 .stats-duration #duration2 {
+    font-size: 32px !important;
+    font-weight: 700;
+    line-height: 1.2;
+}
