@@ -602,4 +602,16 @@ a:focus-visible {
     .trip-btn { font-size: 12px; }
     .stat-card strong { font-size: 24px; }
     .stat-card span { font-size: 11px; }
+
+    /* NOTE DE MUSIQUE ROUGE LUMINEUSE */
+
+.music-icon {
+    color: #ff3030;
+    font-size: 25px;
+    font-weight: bold;
+    margin-right: 5px;
+    text-shadow:
+        0 0 6px #ff3030,
+        0 0 12px #ff0000;
 }
+
