@@ -1,29 +1,468 @@
 <!DOCTYPE html>
-<html lang="fr-CA"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#02070d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Velec Dashboard">
-<title>Velec Dashboard 2.2</title>
-<link rel="stylesheet" href="style.css?v=2.3">
-</head><body><main class="dashboard">
-<header class="header panel"><div class="clock" id="clock">00:00</div><div class="date" id="date">Chargement...</div></header>
-<section class="trip-panel panel" aria-label="Randonnée">
-<div class="trip-grid">
-<div class="trip-item"><span>⏱️ Temps écoulé</span><strong id="duration">00:00:00</strong></div>
-<div class="trip-item compass-item"><div class="compass" aria-hidden="true"><div class="needle"></div><span class="north">N</span><span class="south">S</span><span class="east">E</span><span class="west">O</span></div><div class="heading"><strong id="direction">--</strong><span id="degrees">--°</span></div></div>
-</div>
-<div class="trip-controls"><button type="button" id="startTrip" class="trip-btn start-btn">▶ Démarrer</button><button type="button" id="pauseTrip" class="trip-btn pause-btn" disabled>⏸ Pause</button><button type="button" id="stopTrip" class="trip-btn stop-btn" disabled>⏹ Terminer</button></div>
-<div class="trip-footer"><span id="tripStatus" role="status" aria-live="polite">Prêt à partir</span><button type="button" id="resetTrip">↻ Nouveau trajet</button></div>
-</section>
-<section class="weather-panel panel" aria-label="Météo de Québec">
-<div class="weather-current"><div class="weather-main"><span id="weatherIcon" aria-hidden="true">🌤️</span><div><span class="city">Québec</span><strong id="temperature">--°C</strong></div></div><div class="weather-details"><div>Ressenti : <span id="feelsLike">--°C</span></div><div>Vent : <span id="windSpeed">-- km/h</span></div><div>Pluie : <span id="rainChance">--%</span></div></div></div>
-<div class="forecast" id="forecast" aria-label="Prévisions pour les cinq prochaines heures"><span class="loading">Prévisions en attente...</span></div>
-<div class="weather-footer"><span id="weatherStatus" role="status" aria-live="polite">Chargement météo...</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Météo : Open-Meteo</a></div>
-</section>
-<section class="radio-panel panel" aria-label="Radio de Québec"><h2>📻 Radio de Québec</h2>
-<div class="stations"><button type="button" class="station choi">CHOI<br>98,1</button><button type="button" class="station energie">ÉNERGIE<br>98,9</button><button type="button" class="station rouge">Rouge<br>107,5</button><button type="button" class="station fm93">FM93</button><button type="button" class="station wknd">WKND<br>91,9</button></div>
-<div class="radio-player"><div class="now-playing"><strong id="stationName">CHOI Radio X 98,1 FM</strong><span id="radioStatus">Lecture non connectée (simulation)</span></div><div class="player-controls"><button type="button" id="playPause" aria-label="Lecture ou pause">▶</button></div></div>
-</section></main><script src="app.js?v=2.4"></script></body></html>
+<html lang="fr-CA">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+
+    <meta name="theme-color" content="#02070d">
+
+    <meta
+        name="apple-mobile-web-app-capable"
+        content="yes"
+    >
+
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="black"
+    >
+
+    <meta
+        name="apple-mobile-web-app-title"
+        content="Velec Dashboard"
+    >
+
+    <title>Velec Dashboard 2.5</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css?v=2.5"
+    >
+
+</head>
+
+
+<body>
+
+<main class="dashboard">
+
+
+    <!-- =====================================
+         HORLOGE ET DATE
+    ====================================== -->
+
+    <header class="header panel">
+
+        <div
+            class="clock"
+            id="clock"
+        >
+            00:00
+        </div>
+
+        <div
+            class="date"
+            id="date"
+        >
+            Chargement...
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================
+         RANDONNEE
+    ====================================== -->
+
+    <section
+        class="trip-panel panel"
+        aria-label="Randonnée"
+    >
+
+        <div class="trip-grid">
+
+
+            <!-- CHRONOMETRE -->
+
+            <div class="trip-item">
+
+                <span>
+                    ⏱️ Temps écoulé
+                </span>
+
+                <strong id="duration">
+                    00:00:00
+                </strong>
+
+            </div>
+
+
+
+            <!-- BOUSSOLE GPS -->
+
+            <div class="trip-item compass-item">
+
+                <div
+                    class="compass"
+                    aria-hidden="true"
+                >
+
+                    <div class="needle"></div>
+
+                    <span class="north">N</span>
+
+                    <span class="south">S</span>
+
+                    <span class="east">E</span>
+
+                    <span class="west">O</span>
+
+                </div>
+
+
+                <div class="heading">
+
+                    <strong id="direction">
+                        --
+                    </strong>
+
+                    <span id="degrees">
+                        --°
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================
+             COMMANDES RANDONNEE
+        ================================== -->
+
+        <div class="trip-controls">
+
+            <button
+                type="button"
+                id="startTrip"
+                class="trip-btn start-btn"
+            >
+                ▶ Démarrer
+            </button>
+
+
+            <button
+                type="button"
+                id="pauseTrip"
+                class="trip-btn pause-btn"
+                disabled
+            >
+                ⏸ Pause
+            </button>
+
+
+            <button
+                type="button"
+                id="stopTrip"
+                class="trip-btn stop-btn"
+                disabled
+            >
+                ⏹ Terminer
+            </button>
+
+        </div>
+
+
+
+        <!-- =================================
+             STATUT ET NOUVEAU TRAJET
+        ================================== -->
+
+        <div class="trip-footer">
+
+            <span
+                id="tripStatus"
+                role="status"
+                aria-live="polite"
+            >
+                Prêt à partir
+            </span>
+
+
+            <button
+                type="button"
+                id="resetTrip"
+            >
+                ↻ Nouveau trajet
+            </button>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================
+         METEO DE QUEBEC
+    ====================================== -->
+
+    <section
+        class="weather-panel panel"
+        aria-label="Météo de Québec"
+    >
+
+        <div class="weather-current">
+
+
+            <!-- METEO ACTUELLE -->
+
+            <div class="weather-main">
+
+                <span
+                    id="weatherIcon"
+                    aria-hidden="true"
+                >
+                    🌤️
+                </span>
+
+
+                <div>
+
+                    <span class="city">
+                        Québec
+                    </span>
+
+                    <strong id="temperature">
+                        --°C
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- DETAILS METEO -->
+
+            <div class="weather-details">
+
+                <div>
+                    Ressenti :
+                    <span id="feelsLike">
+                        --°C
+                    </span>
+                </div>
+
+
+                <div>
+                    Vent :
+                    <span id="windSpeed">
+                        -- km/h
+                    </span>
+                </div>
+
+
+                <div>
+                    Pluie :
+                    <span id="rainChance">
+                        --%
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================
+             CINQ PREVISIONS HORAIRES
+        ================================== -->
+
+        <div
+            class="forecast"
+            id="forecast"
+            aria-label="Prévisions pour les cinq prochaines heures"
+        >
+
+            <span class="loading">
+                Prévisions en attente...
+            </span>
+
+        </div>
+
+
+
+        <!-- =================================
+             STATUT METEO
+        ================================== -->
+
+        <div class="weather-footer">
+
+            <span
+                id="weatherStatus"
+                role="status"
+                aria-live="polite"
+            >
+                Chargement météo...
+            </span>
+
+
+            <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Météo : Open-Meteo
+            </a>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =====================================
+         RADIO DE QUEBEC
+         VERSION 2.5
+    ====================================== -->
+
+    <section
+        class="radio-panel panel"
+        aria-label="Radio de Québec"
+    >
+
+        <h2>
+            📻 Radio de Québec
+        </h2>
+
+
+
+        <!-- =================================
+             CINQ STATIONS RADIO
+        ================================== -->
+
+        <div class="stations">
+
+
+            <!-- STATION 1 : CHOI -->
+
+            <button
+                type="button"
+                class="station choi"
+            >
+                CHOI<br>
+                98,1
+            </button>
+
+
+
+            <!-- STATION 2 : ROUGE FM -->
+
+            <button
+                type="button"
+                class="station rouge"
+            >
+                Rouge<br>
+                107,5
+            </button>
+
+
+
+            <!-- STATION 3 : ENERGIE -->
+
+            <button
+                type="button"
+                class="station energie"
+            >
+                ÉNERGIE<br>
+                98,9
+            </button>
+
+
+
+            <!-- STATION 4 : OHDIO ROCK -->
+
+            <button
+                type="button"
+                class="station ohdio-rock"
+            >
+                OHdio<br>
+                ROCK
+            </button>
+
+
+
+            <!-- STATION 5 : OHDIO COUNTRY -->
+
+            <button
+                type="button"
+                class="station ohdio-country"
+            >
+                OHdio<br>
+                COUNTRY
+            </button>
+
+        </div>
+
+
+
+        <!-- =================================
+             LECTEUR RADIO
+        ================================== -->
+
+        <div class="radio-player">
+
+
+            <!-- STATION SELECTIONNEE -->
+
+            <div class="now-playing">
+
+                <strong id="stationName">
+                    CHOI Radio X 98,1 FM
+                </strong>
+
+
+                <span
+                    id="radioStatus"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Prêt pour la lecture
+                </span>
+
+            </div>
+
+
+
+            <!-- BOUTON LECTURE / PAUSE -->
+
+            <div class="player-controls">
+
+                <button
+                    type="button"
+                    id="playPause"
+                    aria-label="Lecture ou pause"
+                >
+                    ▶
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+</main>
+
+
+
+<!-- =========================================
+     JAVASCRIPT VELEC DASHBOARD 2.5
+========================================== -->
+
+<script src="app.js?v=2.5"></script>
+
+
+</body>
+
+</html>

@@ -1,9 +1,13 @@
 /* ==========================================
-   VELEC DASHBOARD 2.2
+   VELEC DASHBOARD 2.5
    iPhone 13 Pro - Portrait
+   Theme noir et bleu electrique
 ========================================== */
 
-/* CONFIGURATION GENERALE */
+
+/* ==========================================
+   CONFIGURATION GENERALE
+========================================== */
 
 * {
     box-sizing: border-box;
@@ -14,7 +18,12 @@ body {
     margin: 0;
     background: #02070d;
     color: white;
-    font-family: Arial, Helvetica, sans-serif;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
     -webkit-text-size-adjust: 100%;
 }
 
@@ -30,7 +39,9 @@ a:focus-visible {
 }
 
 
-/* CONTENEUR PRINCIPAL */
+/* ==========================================
+   CONTENEUR PRINCIPAL
+========================================== */
 
 .dashboard {
     width: 100%;
@@ -58,7 +69,9 @@ a:focus-visible {
 }
 
 
-/* PANNEAUX */
+/* ==========================================
+   PANNEAUX
+========================================== */
 
 .panel {
     background: linear-gradient(
@@ -79,7 +92,9 @@ a:focus-visible {
 }
 
 
-/* HORLOGE */
+/* ==========================================
+   HORLOGE
+========================================== */
 
 .header {
     text-align: center;
@@ -105,22 +120,29 @@ a:focus-visible {
 }
 
 
-/* RANDONNEE */
+/* ==========================================
+   RANDONNEE
+========================================== */
 
 .trip-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+
+    grid-template-columns:
+        1fr 1fr;
+
     gap: 6px;
 }
 
 .trip-item {
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
 
     min-width: 0;
     min-height: 92px;
+
     padding: 5px 3px;
 
     background: #00284159;
@@ -143,7 +165,9 @@ a:focus-visible {
 }
 
 
-/* BOUSSOLE */
+/* ==========================================
+   BOUSSOLE GPS
+========================================== */
 
 .compass-item {
     flex-direction: row;
@@ -155,16 +179,19 @@ a:focus-visible {
 
     width: 75px;
     height: 75px;
+
     flex-shrink: 0;
 
     border: 2px solid #00c8ff;
     border-radius: 50%;
 
-    box-shadow: 0 0 13px #00c8ff8c;
+    box-shadow:
+        0 0 13px #00c8ff8c;
 }
 
 .compass span {
     position: absolute;
+
     font-size: 12px;
     font-weight: bold;
 }
@@ -225,10 +252,13 @@ a:focus-visible {
 }
 
 
-/* COMMANDES RANDONNEE */
+/* ==========================================
+   COMMANDES RANDONNEE
+========================================== */
 
 .trip-controls {
     display: flex;
+
     gap: 6px;
     margin-top: 8px;
 }
@@ -244,6 +274,7 @@ a:focus-visible {
     border-radius: 11px;
 
     color: white;
+
     font-size: 13px;
     font-weight: bold;
 
@@ -271,11 +302,14 @@ a:focus-visible {
 }
 
 
-/* STATUT ET NOUVEAU TRAJET */
+/* ==========================================
+   STATUT ET NOUVEAU TRAJET
+========================================== */
 
 .trip-footer {
     display: flex;
     align-items: center;
+
     gap: 8px;
     margin-top: 8px;
 }
@@ -285,6 +319,7 @@ a:focus-visible {
     min-width: 0;
 
     text-align: center;
+
     font-size: 12px;
     color: #c7d9e6;
 }
@@ -305,16 +340,20 @@ a:focus-visible {
     border-radius: 25px;
 
     color: white;
+
     font-size: 13px;
     font-weight: bold;
 
-    box-shadow: 0 0 9px #007fb0;
+    box-shadow:
+        0 0 9px #007fb0;
 
     cursor: pointer;
 }
 
 
-/* METEO */
+/* ==========================================
+   METEO
+========================================== */
 
 .weather-panel {
     padding: 8px;
@@ -322,14 +361,17 @@ a:focus-visible {
 
 .weather-current {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
+
     gap: 8px;
 }
 
 .weather-main {
     display: flex;
     align-items: center;
+
     gap: 7px;
     min-width: 0;
 }
@@ -340,6 +382,7 @@ a:focus-visible {
 
 .weather-main .city {
     display: block;
+
     font-size: 12px;
     color: #b9d5e7;
 }
@@ -352,12 +395,15 @@ a:focus-visible {
 .weather-details {
     font-size: 11px;
     line-height: 1.5;
+
     color: #c7d9e6;
     white-space: nowrap;
 }
 
 
-/* PREVISIONS CINQ HEURES */
+/* ==========================================
+   PREVISIONS CINQ HEURES
+========================================== */
 
 .forecast {
     display: grid;
@@ -378,6 +424,7 @@ a:focus-visible {
     border-radius: 9px;
 
     text-align: center;
+
     background: #00284155;
 }
 
@@ -394,6 +441,7 @@ a:focus-visible {
 
 .hour-icon {
     display: block;
+
     font-size: 19px;
     margin: 2px 0;
 }
@@ -424,16 +472,23 @@ a:focus-visible {
     grid-column: 1 / -1;
 
     text-align: center;
+
     color: #9db8ca;
     font-size: 12px;
+
     padding: 8px;
 }
+
+
+/* ==========================================
+   STATUT METEO
+========================================== */
 
 .weather-footer {
     display: flex;
     justify-content: space-between;
-    gap: 6px;
 
+    gap: 6px;
     margin-top: 5px;
 
     color: #9db8ca;
@@ -446,7 +501,9 @@ a:focus-visible {
 }
 
 
-/* RADIO */
+/* ==========================================
+   RADIO
+========================================== */
 
 .radio-panel {
     padding: 9px;
@@ -454,9 +511,15 @@ a:focus-visible {
 
 .radio-panel h2 {
     margin: 0 0 8px;
+
     text-align: center;
     font-size: 18px;
 }
+
+
+/* ==========================================
+   CINQ STATIONS RADIO
+========================================== */
 
 .stations {
     display: flex;
@@ -474,44 +537,93 @@ a:focus-visible {
     border: 1px solid #00aaff;
 
     color: white;
+
     font-size: 11px;
     font-weight: bold;
 
     cursor: pointer;
 }
 
+
+/* ==========================================
+   STATION CHOI
+========================================== */
+
 .choi {
     background: #111;
     color: #ffe500;
 }
 
-.energie {
-    background: #063dc1;
-}
+
+/* ==========================================
+   STATION ROUGE FM
+========================================== */
 
 .rouge {
     background: #c40022;
+    color: white;
 }
 
-.fm93 {
-    background: #003b6f;
+
+/* ==========================================
+   STATION ENERGIE
+========================================== */
+
+.energie {
+    background: #063dc1;
+    color: white;
 }
 
-.wknd {
-    background: #570083;
-    color: #ffe500;
+
+/* ==========================================
+   STATION OHDIO ROCK
+========================================== */
+
+.ohdio-rock {
+    background: linear-gradient(
+        145deg,
+        #142d57,
+        #061225
+    );
+
+    color: #ffffff;
 }
+
+
+/* ==========================================
+   STATION OHDIO COUNTRY
+========================================== */
+
+.ohdio-country {
+    background: linear-gradient(
+        145deg,
+        #a46b21,
+        #50300b
+    );
+
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   STATION ACTIVE
+========================================== */
 
 .station.active {
     border: 2px solid #00e5ff;
-    box-shadow: 0 0 12px #00c8ff;
+
+    box-shadow:
+        0 0 12px #00c8ff;
 }
 
 
-/* LECTEUR RADIO */
+/* ==========================================
+   LECTEUR RADIO
+========================================== */
 
 .radio-player {
     display: flex;
+
     align-items: center;
     justify-content: space-between;
 
@@ -522,17 +634,20 @@ a:focus-visible {
 .now-playing {
     flex: 1;
     min-width: 0;
+
     text-align: center;
 }
 
 .now-playing strong {
     display: block;
+
     font-size: 15px;
     line-height: 1.25;
 }
 
 .now-playing span {
     display: block;
+
     margin-top: 4px;
 
     font-size: 11px;
@@ -556,13 +671,16 @@ a:focus-visible {
 
     font-size: 30px;
 
-    box-shadow: 0 0 14px #00c8ff8c;
+    box-shadow:
+        0 0 14px #00c8ff8c;
 
     cursor: pointer;
 }
 
 
-/* INTERACTIONS */
+/* ==========================================
+   INTERACTIONS
+========================================== */
 
 .trip-btn:not(:disabled):active,
 #resetTrip:active,
@@ -572,7 +690,9 @@ a:focus-visible {
 }
 
 
-/* PETITS ECRANS */
+/* ==========================================
+   PETITS ECRANS
+========================================== */
 
 @media (max-width: 390px) {
 
@@ -600,63 +720,11 @@ a:focus-visible {
     .trip-btn {
         font-size: 12px;
     }
+
 }
 
 
-/* ECRANS MOINS HAUTS */
-
-font-size: 64px;
-{
-
-    .dashboard {
-        padding-top: max(
-            8px,
-            env(safe-area-inset-top, 0px)
-        );
-    }
-
-    .panel {
-        margin-bottom: 4px;
-        padding: 7px;
-    }
-
-    .trip-item {
-        min-height: 80px;
-    }
-
-    .clock {
-    font-size: 64px;
-    font-weight: 700;
-    line-height: 1.1;
-}
-
-    .date {
-        font-size: 13px;
-    }
-
-    .station {
-        height: 48px;
-    }
-
-    .forecast {
-        margin-top: 4px;
-    }
-
-    .hour {
-        padding: 3px 1px;
-    }
-
-    .hour-icon {
-        font-size: 16px;
-        margin: 0;
-    }
-
-    .radio-player {
-        margin-top: 5px;
-    }
-
-    #playPause {
-        width: 54px;
-        height: 54px;
-    }
-}
+/* ==========================================
+   FIN STYLE.CSS
+   VELEC DASHBOARD 2.5
+========================================== */

@@ -1,9 +1,10 @@
 /* ==========================================
-   VELEC DASHBOARD 2.4
+   VELEC DASHBOARD 2.5
    Horloge, chronometre, GPS, meteo et radio
 ========================================== */
 
 "use strict";
+
 
 /* ==========================================
    ELEMENTS HTML
@@ -207,7 +208,7 @@ function haversine(a, b) {
 
 
 /* ==========================================
-   BOUSSOLE
+   BOUSSOLE GPS
 ========================================== */
 
 function showHeading(deg) {
@@ -727,15 +728,16 @@ setInterval(
 
 
 /* ==========================================
-   RADIO INTERNET - VERSION 2.4
+   RADIO INTERNET - VERSION 2.5
 ========================================== */
 
 /*
-   Flux MP3 publics.
+   Les trois premieres stations utilisent
+   leurs flux audio Internet.
 
-   Ces adresses sont susceptibles de changer.
-   Leur fonctionnement doit etre valide
-   sur l'iPhone.
+   Les deux stations OHdio seront activees
+   lorsque Radio-Canada aura fourni
+   les adresses de diffusion compatibles.
 */
 
 const stations = [
@@ -746,23 +748,23 @@ const stations = [
     },
 
     {
+        name: "Rouge FM 107,5",
+        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CITFFM.mp3"
+    },
+
+    {
         name: "ÉNERGIE 98,9 FM",
         url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CHIKFM.mp3"
     },
 
     {
-        name: "Rouge FM 107,5 FM",
-        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CITFFM.mp3"
+        name: "OHdio Rock",
+        url: null
     },
 
     {
-        name: "FM93",
-        url: "https://playerservices.streamtheworld.com/api/livestream-redirect/CJMFFM.mp3"
-    },
-
-    {
-        name: "WKND 91,9 FM",
-        url: "https://streaming2.cjec.leclerccommunication.ca/proxy/wknd/cjec.mp3"
+        name: "OHdio Country",
+        url: null
     }
 
 ];
@@ -850,6 +852,20 @@ function stopRadio() {
 
 async function playRadio() {
 
+    const station = stations[selectedStation];
+
+    if (!station.url) {
+
+        radioStatus.textContent =
+            "En attente du flux OHdio";
+
+        radioPlaying = false;
+        radioLoading = false;
+
+        updateRadioDisplay();
+        return;
+    }
+
     const request = ++playRequest;
 
     radioLoading = true;
@@ -922,21 +938,23 @@ function selectStation(index) {
 
     selectedStation = index;
 
-    radio.src = stations[index].url;
+    const station = stations[index];
+
+    if (!station.url) {
+
+        radioStatus.textContent =
+            "En attente du flux OHdio";
+
+        updateRadioDisplay();
+        return;
+    }
+
+    radio.src = station.url;
 
     radioStatus.textContent =
         "Station sélectionnée";
 
     updateRadioDisplay();
-
-    /*
-       Sur iPhone, un geste utilisateur
-       peut etre necessaire pour demarrer
-       la lecture.
-
-       Si la radio jouait deja, nous
-       essayons de lancer la nouvelle station.
-    */
 
     if (wasPlaying) {
         playRadio();
@@ -965,6 +983,16 @@ stationButtons.forEach((button, i) => {
 
 playPause.addEventListener("click", () => {
 
+    const station = stations[selectedStation];
+
+    if (!station.url) {
+
+        radioStatus.textContent =
+            "En attente du flux OHdio";
+
+        return;
+    }
+
     if (radioPlaying) {
 
         playRequest++;
@@ -982,9 +1010,7 @@ playPause.addEventListener("click", () => {
     } else {
 
         if (!radio.src) {
-
-            radio.src =
-                stations[selectedStation].url;
+            radio.src = station.url;
         }
 
         playRadio();
@@ -1065,5 +1091,5 @@ updateRadioDisplay();
 
 
 /* ==========================================
-   FIN VELEC DASHBOARD 2.4
+   FIN VELEC DASHBOARD 2.5
 ========================================== */
