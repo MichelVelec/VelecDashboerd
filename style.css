@@ -498,14 +498,24 @@ a:focus-visible {
     color: #c7d9e6;
 }
 
+/* DUREE DE RANDONNEE AGRANDIE */
+
 .stats-duration {
     margin-top: 6px;
-    padding: 7px;
+    padding: 10px 7px;
     text-align: center;
     border: 1px solid #00c8ff;
     border-radius: 20px;
     background: #00284159;
-    font-size: 14px;
+    font-size: 15px;
+}
+
+.stats-duration strong {
+    display: inline-block;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1.1;
+    margin-left: 8px;
 }
 
 .stats-duration strong { font-size: 19px; }
