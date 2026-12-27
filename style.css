@@ -1,8 +1,7 @@
 /* ==========================================
    VELEC DASHBOARD
-   VERSION 1.8 CONFORT
+   VERSION 1.9 EQUILIBREE
    iPhone 13 Pro - Portrait
-   Noir et bleu electrique
 ========================================== */
 
 /* CONFIGURATION GENERALE */
@@ -42,10 +41,10 @@ body {
 
     margin: 0 auto;
 
-    padding: 10px;
+    padding: 8px;
 
-    padding-top: 55px;
-    padding-bottom: 15px;
+    padding-top: 28px;
+    padding-bottom: 10px;
 
     background: linear-gradient(
         180deg,
@@ -61,12 +60,12 @@ body {
 
     .dashboard {
         padding-top: max(
-            55px,
-            calc(env(safe-area-inset-top, 0px) + 12px)
+            28px,
+            calc(env(safe-area-inset-top, 0px) + 6px)
         );
 
         padding-bottom: max(
-            15px,
+            10px,
             env(safe-area-inset-bottom, 0px)
         );
     }
@@ -91,8 +90,8 @@ body {
     border: 1px solid #0b7db5;
     border-radius: 18px;
 
-    padding: 12px;
-    margin-bottom: 10px;
+    padding: 10px;
+    margin-bottom: 6px;
 
     box-shadow:
         0 0 10px rgba(0, 191, 255, 0.20),
@@ -105,7 +104,7 @@ body {
 
 .header {
     text-align: center;
-    padding: 12px 8px;
+    padding: 8px 8px;
 
     border-top: 2px solid #00c8ff;
 
@@ -123,7 +122,7 @@ body {
 .date {
     font-size: 15px;
     color: #c7d9e6;
-    margin-top: 5px;
+    margin-top: 3px;
 }
 
 /* ==========================================
@@ -133,7 +132,7 @@ body {
 .trip-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 6px;
 }
 
 .trip-item {
@@ -143,9 +142,9 @@ body {
     align-items: center;
 
     min-width: 0;
-    min-height: 90px;
+    min-height: 78px;
 
-    padding: 8px 5px;
+    padding: 5px 4px;
 
     background: rgba(0, 40, 65, 0.35);
 
@@ -157,7 +156,7 @@ body {
 
 .trip-item > span {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
 
     font-size: 13px;
     color: #9db8ca;
@@ -180,7 +179,7 @@ body {
 
 .compass-item {
     flex-direction: row;
-    gap: 10px;
+    gap: 8px;
 }
 
 .compass {
@@ -268,15 +267,15 @@ body {
 
 .trip-controls {
     display: flex;
-    gap: 8px;
-    margin-top: 12px;
+    gap: 7px;
+    margin-top: 8px;
 }
 
 .trip-btn {
     flex: 1;
     min-width: 0;
 
-    padding: 12px 4px;
+    padding: 9px 4px;
 
     border-radius: 11px;
     border: 1px solid;
@@ -313,8 +312,8 @@ body {
 
 .trip-status {
     text-align: center;
-    margin-top: 8px;
-    font-size: 13px;
+    margin-top: 5px;
+    font-size: 12px;
     color: #9db8ca;
 }
 
@@ -326,8 +325,8 @@ body {
     display: block;
     width: 100%;
 
-    margin-top: 10px;
-    padding: 11px;
+    margin-top: 7px;
+    padding: 8px;
 
     background: linear-gradient(
         180deg,
@@ -354,25 +353,25 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 
-    padding: 10px 14px;
+    padding: 7px 12px;
 }
 
 .weather-main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 29px;
+    font-size: 27px;
 }
 
 .weather-main strong {
-    font-size: 34px;
+    font-size: 32px;
 }
 
 .weather-details {
     font-size: 12px;
-    line-height: 1.7;
+    line-height: 1.5;
     color: #c7d9e6;
 }
 
@@ -381,11 +380,11 @@ body {
 ========================================== */
 
 .radio-panel {
-    padding: 12px;
+    padding: 10px;
 }
 
 .radio-panel h2 {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     font-size: 18px;
     text-align: center;
 }
@@ -452,7 +451,7 @@ body {
 ========================================== */
 
 .now-playing {
-    margin-top: 12px;
+    margin-top: 8px;
     text-align: center;
 }
 
@@ -463,7 +462,7 @@ body {
 
 .now-playing span {
     display: block;
-    margin-top: 4px;
+    margin-top: 3px;
     font-size: 12px;
     color: #9db8ca;
 }
@@ -475,7 +474,7 @@ body {
 .player-controls {
     display: flex;
     justify-content: center;
-    margin-top: 12px;
+    margin-top: 8px;
 }
 
 #playPause {
@@ -513,12 +512,12 @@ body {
 @media (max-width: 390px) {
 
     .dashboard {
-        padding-left: 8px;
-        padding-right: 8px;
+        padding-left: 7px;
+        padding-right: 7px;
     }
 
     .trip-grid {
-        gap: 6px;
+        gap: 5px;
     }
 
     .trip-item > strong {
@@ -526,7 +525,7 @@ body {
     }
 
     .compass-item {
-        gap: 6px;
+        gap: 5px;
     }
 
     .station {
@@ -540,5 +539,5 @@ body {
 
 /* ==========================================
    FIN DU CSS
-   VELEC DASHBOARD 1.8 CONFORT
+   VELEC DASHBOARD 1.9
 ========================================== */
