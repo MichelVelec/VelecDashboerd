@@ -93,13 +93,13 @@ a:focus-visible {
 }
 
 .clock {
-    font-size: 46px;
+    font-size: 64px;
     font-weight: 700;
     line-height: 1.1;
 }
 
 .date {
-    font-size: 15px;
+    font-size: 17px;
     color: #c7d9e6;
     margin-top: 3px;
 }
