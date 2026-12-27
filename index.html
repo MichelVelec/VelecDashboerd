@@ -2,7 +2,6 @@
 <html lang="fr">
 
 <head>
-
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -20,104 +19,65 @@
 
     <title>Velec Dashboard</title>
 
-    <link rel="stylesheet" href="style.css?v=1.9">
-
+    <link rel="stylesheet" href="style.css?v=2.0">
 </head>
 
 <body>
 
-<div class="dashboard">
+<main class="dashboard">
 
-    <!-- HORLOGE ET DATE -->
+    <!-- HORLOGE -->
 
     <header class="header">
-
-        <div class="clock" id="clock">
-            00:00
-        </div>
-
-        <div class="date" id="date">
-            Chargement...
-        </div>
-
+        <div class="clock" id="clock">00:00</div>
+        <div class="date" id="date">Chargement...</div>
     </header>
 
 
-    <!-- TABLEAU DE BORD RANDONNEE -->
+    <!-- RANDONNEE -->
 
     <section class="trip-panel">
 
         <div class="trip-grid">
 
-            <!-- DISTANCE -->
-
             <div class="trip-item">
-
                 <span>📏 Distance</span>
-
-                <strong id="distance">
-                    0,0 km
-                </strong>
-
+                <strong id="distance">0,0 km</strong>
             </div>
 
-
-            <!-- TEMPS ECOULE -->
-
             <div class="trip-item">
-
                 <span>⏱️ Temps écoulé</span>
-
-                <strong id="duration">
-                    00:00:00
-                </strong>
-
+                <strong id="duration">00:00:00</strong>
             </div>
 
-
-            <!-- VITESSE GPS -->
-
             <div class="trip-item">
-
                 <span>🚀 Vitesse GPS</span>
-
                 <strong>
                     <span id="speed">0,0</span>
                     <small>km/h</small>
                 </strong>
-
             </div>
-
-
-            <!-- BOUSSOLE -->
 
             <div class="trip-item compass-item">
 
                 <div class="compass">
-
                     <div class="needle"></div>
-
                     <span class="north">N</span>
                     <span class="south">S</span>
                     <span class="east">E</span>
                     <span class="west">O</span>
-
                 </div>
 
                 <div class="heading">
-
                     <strong id="direction">NE</strong>
-
                     <span id="degrees">45°</span>
-
                 </div>
 
             </div>
 
         </div>
 
-
-        <!-- COMMANDES RANDONNEE -->
+        <!-- COMMANDES -->
 
         <div class="trip-controls">
 
@@ -140,57 +100,40 @@
 
         </div>
 
-
-        <!-- STATUT -->
-
-        <div class="trip-status">
+        <div class="trip-footer">
 
             <span id="tripStatus">
                 Prêt à partir
             </span>
 
+            <button id="resetTrip">
+                ↻ Nouveau trajet
+            </button>
+
         </div>
-
-
-        <!-- NOUVEAU TRAJET -->
-
-        <button id="resetTrip">
-            🔄 Nouveau trajet
-        </button>
 
     </section>
 
 
-    <!-- METEO -->
+    <!-- METEO COMPACTE -->
 
     <section class="weather-panel">
 
         <div class="weather-main">
-
-            🌤️
-
-            <strong id="temperature">
-                --°C
-            </strong>
-
+            <span>🌤️ Québec</span>
+            <strong id="temperature">--°C</strong>
         </div>
 
         <div class="weather-details">
-
-            <div>📍 Québec</div>
-
             <div>Ressenti : --°C</div>
-
             <div>Vent : -- km/h</div>
-
             <div>Pluie : --%</div>
-
         </div>
 
     </section>
 
 
-    <!-- RADIO DE QUEBEC -->
+    <!-- RADIO -->
 
     <section class="radio-panel">
 
@@ -220,39 +163,34 @@
 
         </div>
 
+        <!-- LECTEUR SUR UNE SEULE LIGNE -->
 
-        <!-- STATION SELECTIONNEE -->
+        <div class="radio-player">
 
-        <div class="now-playing">
+            <div class="now-playing">
 
-            <strong id="stationName">
-                CHOI Radio X 98,1 FM
-            </strong>
+                <strong id="stationName">
+                    CHOI Radio X 98,1 FM
+                </strong>
 
-            <span>
-                En direct - Québec
-            </span>
+                <span>En direct - Québec</span>
 
-        </div>
+            </div>
 
+            <div class="player-controls">
 
-        <!-- LECTEUR RADIO -->
+                <button id="playPause"
+                        aria-label="Lecture ou pause">
+                    ▶
+                </button>
 
-        <div class="player-controls">
-
-            <button id="playPause"
-                    aria-label="Lecture ou pause">
-                ▶
-            </button>
+            </div>
 
         </div>
 
     </section>
 
-</div>
-
-
-<!-- JAVASCRIPT -->
+</main>
 
 <script src="app.js"></script>
 
