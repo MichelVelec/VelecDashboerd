@@ -1202,9 +1202,6 @@ a:focus-visible {
 
     object-fit: contain;
 
-    border: 1px solid #00c8ff;
-    border-radius: 8px;
-
     box-shadow: 0 0 6px #00c8ff55;
 
     background: #02070d;
