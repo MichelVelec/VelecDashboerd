@@ -1,190 +1,766 @@
 <!DOCTYPE html>
 <html lang="fr-CA">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#02070d">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Tableau de bord Velec">
 
-<title>Tableau de bord Velec</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="style.css?v=2.6.3">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover"
+    >
+
+    <meta name="theme-color" content="#02070d">
+
+    <meta
+        name="apple-mobile-web-app-capable"
+        content="yes"
+    >
+
+    <meta
+        name="apple-mobile-web-app-status-bar-style"
+        content="black"
+    >
+
+    <meta
+        name="apple-mobile-web-app-title"
+        content="Tableau de bord Velec"
+    >
+
+    <title>Tableau de bord Velec</title>
+
+    <!-- CARTE LEAFLET -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <!-- NOS STYLES -->
+
+    <link
+        rel="stylesheet"
+        href="style.css?v=2.7"
+    >
+
 </head>
 
+
 <body>
+
 <main class="dashboard">
 
-<!-- PAGE 1 -->
-<section id="page1" class="page active">
 
-<header class="header panel">
-    <div class="clock" id="clock">00:00</div>
-    <div class="date" id="date">Chargement...</div>
-</header>
+    <!-- =====================================
+         PAGE 1 : TABLEAU DE BORD
+    ====================================== -->
 
-<section class="trip-panel panel">
-    <div class="trip-grid">
+    <section id="page1" class="page active">
 
-        <div class="trip-item">
-            <span>⏱️ Temps écoulé</span>
-            <strong id="duration">00:00:00</strong>
-        </div>
 
-        <div class="trip-item compass-item">
-            <div class="compass" aria-hidden="true">
-                <div class="needle"></div>
-                <span class="north">N</span>
-                <span class="south">S</span>
-                <span class="east">E</span>
-                <span class="west">O</span>
+        <!-- HORLOGE -->
+
+        <header class="header panel">
+
+            <div class="clock" id="clock">
+                00:00
             </div>
-            <div class="heading">
-                <strong id="direction">--</strong>
-                <span id="degrees">--°</span>
+
+            <div class="date" id="date">
+                Chargement...
             </div>
-        </div>
-    </div>
 
-    <div class="trip-controls">
-        <button type="button" id="startTrip"
-                class="trip-btn start-btn">▶ Démarrer</button>
-        <button type="button" id="pauseTrip"
-                class="trip-btn pause-btn" disabled>⏸ Pause</button>
-        <button type="button" id="stopTrip"
-                class="trip-btn stop-btn" disabled>⏹ Terminer</button>
-    </div>
+        </header>
 
-    <div class="trip-footer">
-        <span id="tripStatus" role="status">Prêt à partir</span>
-        <button type="button" id="resetTrip">↻ Nouveau trajet</button>
-    </div>
-</section>
 
-<!-- METEO -->
-<section class="weather-panel panel">
-    <div class="weather-current">
-        <div class="weather-main">
-            <span id="weatherIcon">🌤️</span>
-            <div>
-                <span class="city">Québec</span>
-                <strong id="temperature">--°C</strong>
+        <!-- RANDONNEE -->
+
+        <section class="trip-panel panel">
+
+            <div class="trip-grid">
+
+                <div class="trip-item">
+
+                    <span>
+                        ⏱️ Temps écoulé
+                    </span>
+
+                    <strong id="duration">
+                        00:00:00
+                    </strong>
+
+                </div>
+
+
+                <!-- BOUSSOLE -->
+
+                <div class="trip-item compass-item">
+
+                    <div
+                        class="compass"
+                        aria-hidden="true"
+                    >
+
+                        <div class="needle"></div>
+
+                        <span class="north">N</span>
+                        <span class="south">S</span>
+                        <span class="east">E</span>
+                        <span class="west">O</span>
+
+                    </div>
+
+                    <div class="heading">
+
+                        <strong id="direction">
+                            --
+                        </strong>
+
+                        <span id="degrees">
+                            --°
+                        </span>
+
+                    </div>
+
+                </div>
+
             </div>
+
+
+            <!-- COMMANDES RANDONNEE -->
+
+            <div class="trip-controls">
+
+                <button
+                    type="button"
+                    id="startTrip"
+                    class="trip-btn start-btn"
+                >
+                    ▶ Démarrer
+                </button>
+
+                <button
+                    type="button"
+                    id="pauseTrip"
+                    class="trip-btn pause-btn"
+                    disabled
+                >
+                    ⏸ Pause
+                </button>
+
+                <button
+                    type="button"
+                    id="stopTrip"
+                    class="trip-btn stop-btn"
+                    disabled
+                >
+                    ⏹ Terminer
+                </button>
+
+            </div>
+
+
+            <div class="trip-footer">
+
+                <span
+                    id="tripStatus"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Prêt à partir
+                </span>
+
+                <button
+                    type="button"
+                    id="resetTrip"
+                >
+                    ↻ Nouveau trajet
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- METEO -->
+
+        <section class="weather-panel panel">
+
+            <div class="weather-current">
+
+                <div class="weather-main">
+
+                    <span id="weatherIcon">
+                        🌤️
+                    </span>
+
+                    <div>
+
+                        <span class="city">
+                            Québec
+                        </span>
+
+                        <strong id="temperature">
+                            --°C
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="weather-details">
+
+                    <div>
+                        Ressenti :
+                        <span id="feelsLike">
+                            --°C
+                        </span>
+                    </div>
+
+                    <div>
+                        Vent :
+                        <span id="windSpeed">
+                            -- km/h
+                        </span>
+                    </div>
+
+                    <div>
+                        Pluie :
+                        <span id="rainChance">
+                            --%
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CINQ PREVISIONS -->
+
+            <div
+                id="forecast"
+                class="forecast"
+            >
+
+                <span class="loading">
+                    Prévisions en attente...
+                </span>
+
+            </div>
+
+
+            <div class="weather-footer">
+
+                <span id="weatherStatus">
+                    Chargement météo...
+                </span>
+
+                <a
+                    href="https://open-meteo.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Météo : Open-Meteo
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- MUSIQUE -->
+
+        <section class="radio-panel panel">
+
+            <h2>
+                <span class="music-icon">♫</span>
+                Musique
+            </h2>
+
+
+            <div class="stations">
+
+                <button
+                    type="button"
+                    class="station choi"
+                >
+                    CHOI<br>98,1
+                </button>
+
+                <button
+                    type="button"
+                    class="station rouge"
+                >
+                    Rouge<br>107,5
+                </button>
+
+                <button
+                    type="button"
+                    class="station energie"
+                >
+                    ÉNERGIE<br>98,9
+                </button>
+
+                <button
+                    type="button"
+                    class="station ohdio-rock"
+                >
+                    OHdio<br>ROCK
+                </button>
+
+                <button
+                    type="button"
+                    class="station ohdio-country"
+                >
+                    OHdio<br>COUNTRY
+                </button>
+
+            </div>
+
+
+            <div class="radio-player">
+
+                <div class="now-playing">
+
+                    <strong id="stationName">
+                        CHOI Radio X 98,1 FM
+                    </strong>
+
+                    <span
+                        id="radioStatus"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        Prêt pour la lecture
+                    </span>
+
+                </div>
+
+                <div class="player-controls">
+
+                    <button
+                        type="button"
+                        id="playPause"
+                        aria-label="Lecture ou pause"
+                    >
+                        ▶
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </section>
+
+
+
+    <!-- =====================================
+         PAGE 2 : STATISTIQUES ET CARTE
+    ====================================== -->
+
+    <section id="page2" class="page">
+
+
+        <header class="page2-header panel">
+
+            🚴 Tableau de bord Velec
+
+        </header>
+
+
+        <section class="statistics panel">
+
+            <div class="stats-grid">
+
+
+                <!-- VITESSE ACTUELLE -->
+
+                <div class="stat-card">
+
+                    <span>
+                        🚴 Vitesse actuelle
+                    </span>
+
+                    <strong id="speed">
+                        0,0
+                    </strong>
+
+                    <small>km/h</small>
+
+                </div>
+
+
+                <!-- DISTANCE -->
+
+                <div class="stat-card">
+
+                    <span>
+                        📏 Distance parcourue
+                    </span>
+
+                    <strong id="distance">
+                        0,00
+                    </strong>
+
+                    <small>km</small>
+
+                </div>
+
+
+                <!-- VITESSE MOYENNE -->
+
+                <div class="stat-card">
+
+                    <span>
+                        📊 Vitesse moyenne
+                    </span>
+
+                    <strong id="averageSpeed">
+                        0,0
+                    </strong>
+
+                    <small>km/h</small>
+
+                </div>
+
+
+                <!-- VITESSE MAXIMALE -->
+
+                <div class="stat-card">
+
+                    <span>
+                        🏁 Vitesse maximale
+                    </span>
+
+                    <strong id="maxSpeed">
+                        0,0
+                    </strong>
+
+                    <small>km/h</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- DUREE DU TRAJET -->
+
+            <div class="stats-duration">
+
+                ⏱️ Durée du trajet :
+
+                <strong
+                    id="duration2"
+                    style="font-size: 28px !important; color: white !important;"
+                >
+                    00:00:00
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- CARTE GPS -->
+
+        <section class="map-panel panel">
+
+            <div id="map"></div>
+
+            <button
+                type="button"
+                id="centerMap"
+                aria-label="Recentrer la carte"
+            >
+                ⌖
+            </button>
+
+        </section>
+
+    </section>
+
+
+
+    <!-- =====================================
+         PAGE 3 : HISTORIQUE DES TRAJETS
+    ====================================== -->
+
+    <section id="page3" class="page">
+
+
+        <!-- TITRE -->
+
+        <header class="page3-header panel">
+
+            <h1>
+                🚴 Tableau de bord Velec
+            </h1>
+
+            <h2>
+                📚 Historique des trajets
+            </h2>
+
+        </header>
+
+
+        <!-- LISTE DES TRAJETS -->
+
+        <section class="history-panel panel">
+
+            <div
+                id="historyList"
+                class="history-list"
+                aria-live="polite"
+            >
+
+                <div class="history-empty">
+
+                    <span class="history-empty-icon">
+                        🚴
+                    </span>
+
+                    <strong>
+                        Aucun trajet enregistré
+                    </strong>
+
+                    <p>
+                        Tes randonnées apparaîtront ici
+                        automatiquement lorsque tu
+                        appuieras sur Terminer.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATISTIQUES GLOBALES -->
+
+        <section class="history-summary panel">
+
+            <h2>
+                📊 Totaux des randonnées
+            </h2>
+
+
+            <div class="history-summary-grid">
+
+                <div>
+
+                    <span>Trajets</span>
+
+                    <strong id="historyCount">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>Distance</span>
+
+                    <strong id="historyDistance">
+                        0,00 km
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>Durée totale</span>
+
+                    <strong id="historyDuration">
+                        00:00:00
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>Vitesse moyenne</span>
+
+                    <strong id="historyAverage">
+                        0,0 km/h
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- COMMANDES HISTORIQUE -->
+
+        <section class="history-actions panel">
+
+            <button
+                type="button"
+                id="exportHistory"
+                class="history-action-btn"
+            >
+                📤 Exporter GPX
+            </button>
+
+
+            <button
+                type="button"
+                id="clearHistory"
+                class="history-action-btn danger"
+            >
+                🗑️ Effacer l'historique
+            </button>
+
+        </section>
+
+
+        <!-- CONSULTATION D'UN TRAJET -->
+
+        <section
+            id="historyDetail"
+            class="history-detail panel"
+            hidden
+        >
+
+            <h2>
+                🗺️ Parcours enregistré
+            </h2>
+
+            <div
+                id="historyDetailStats"
+                class="history-detail-stats"
+            ></div>
+
+            <div
+                id="historyMap"
+                class="history-map"
+            ></div>
+
+
+            <div class="history-detail-actions">
+
+                <button
+                    type="button"
+                    id="exportSelectedTrip"
+                >
+                    📤 Exporter ce trajet
+                </button>
+
+                <button
+                    type="button"
+                    id="deleteSelectedTrip"
+                    class="danger"
+                >
+                    🗑️ Supprimer ce trajet
+                </button>
+
+                <button
+                    type="button"
+                    id="closeHistoryDetail"
+                >
+                    ✕ Fermer
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- LOGO PERSONNEL -->
+
+        <footer class="personal-logo">
+
+            <img
+                src="logo-michel.png"
+                alt="Logo personnel de Michel"
+                width="85"
+                height="85"
+            >
+
+        </footer>
+
+    </section>
+
+
+
+    <!-- =====================================
+         NAVIGATION ENTRE LES TROIS PAGES
+    ====================================== -->
+
+    <nav
+        class="page-navigation"
+        aria-label="Navigation entre les pages"
+    >
+
+        <button
+            type="button"
+            id="previousPage"
+            aria-label="Page précédente"
+        >
+            ❮
+        </button>
+
+
+        <div class="page-dots">
+
+            <button
+                type="button"
+                id="dot1"
+                class="dot active"
+                aria-label="Page 1"
+                aria-current="page"
+            ></button>
+
+
+            <button
+                type="button"
+                id="dot2"
+                class="dot"
+                aria-label="Page 2"
+            ></button>
+
+
+            <button
+                type="button"
+                id="dot3"
+                class="dot"
+                aria-label="Page 3"
+            ></button>
+
         </div>
-        <div class="weather-details">
-            <div>Ressenti : <span id="feelsLike">--°C</span></div>
-            <div>Vent : <span id="windSpeed">-- km/h</span></div>
-            <div>Pluie : <span id="rainChance">--%</span></div>
-        </div>
-    </div>
 
-    <div id="forecast" class="forecast">
-        <span class="loading">Prévisions en attente...</span>
-    </div>
 
-    <div class="weather-footer">
-        <span id="weatherStatus">Chargement météo...</span>
-        <a href="https://open-meteo.com/"
-           target="_blank" rel="noopener noreferrer">
-           Météo : Open-Meteo
-        </a>
-    </div>
-</section>
+        <button
+            type="button"
+            id="nextPage"
+            aria-label="Page suivante"
+        >
+            ❯
+        </button>
 
-<!-- RADIO -->
-<section class="radio-panel panel">
-    <h2><span class="music-icon">♫</span> Musique</h2>
-
-    <div class="stations">
-        <button type="button" class="station choi">CHOI<br>98,1</button>
-        <button type="button" class="station rouge">Rouge<br>107,5</button>
-        <button type="button" class="station energie">ÉNERGIE<br>98,9</button>
-        <button type="button" class="station ohdio-rock">OHdio<br>ROCK</button>
-        <button type="button" class="station ohdio-country">OHdio<br>COUNTRY</button>
-    </div>
-
-    <div class="radio-player">
-        <div class="now-playing">
-            <strong id="stationName">CHOI Radio X 98,1 FM</strong>
-            <span id="radioStatus" role="status">
-                Prêt pour la lecture
-            </span>
-        </div>
-        <div class="player-controls">
-            <button type="button" id="playPause"
-                    aria-label="Lecture ou pause">▶</button>
-        </div>
-    </div>
-</section>
-
-</section>
-
-<!-- PAGE 2 -->
-<section id="page2" class="page">
-
-<header class="page2-header panel">
-    🚴 Tableau de bord Velec
-</header>
-
-<section class="statistics panel">
-    <div class="stats-grid">
-        <div class="stat-card">
-            <span>🚴 Vitesse actuelle</span>
-            <strong id="speed">0,0</strong>
-            <small>km/h</small>
-        </div>
-        <div class="stat-card">
-            <span>📏 Distance parcourue</span>
-            <strong id="distance">0,00</strong>
-            <small>km</small>
-        </div>
-        <div class="stat-card">
-            <span>📊 Vitesse moyenne</span>
-            <strong id="averageSpeed">0,0</strong>
-            <small>km/h</small>
-        </div>
-        <div class="stat-card">
-            <span>🏁 Vitesse maximale</span>
-            <strong id="maxSpeed">0,0</strong>
-            <small>km/h</small>
-        </div>
-    </div>
-
-    <div class="stats-duration">
-        ⏱️ Durée du trajet:
-        <strong id="duration2" style="font-size: 28px !important; color: white !important;">00:00:00</strong>
-    </div>
-</section>
-
-<section class="map-panel panel">
-    <div id="map"></div>
-    <button type="button" id="centerMap"
-            aria-label="Recentrer la carte">⌖</button>
-</section>
-
-</section>
-
-<!-- NAVIGATION -->
-<nav class="page-navigation" aria-label="Navigation entre les pages">
-    <button type="button" id="previousPage"
-            aria-label="Page précédente">❮</button>
-    <div class="page-dots">
-        <button type="button" id="dot1" class="dot active"
-                aria-label="Page 1" aria-current="page"></button>
-        <button type="button" id="dot2" class="dot"
-                aria-label="Page 2"></button>
-    </div>
-    <button type="button" id="nextPage"
-            aria-label="Page suivante">❯</button>
-</nav>
+    </nav>
 
 </main>
 
+
+<!-- LEAFLET -->
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="app.js?v=2.6"></script>
+
+
+<!-- NOTRE JAVASCRIPT -->
+
+<script src="app.js?v=2.7"></script>
+
+
 </body>
 </html>

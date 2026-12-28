@@ -1,14 +1,29 @@
-/* TABLEAU DE BORD VELEC 2.6 */
+/* ==========================================
+   TABLEAU DE BORD VELEC 2.7
+   iPhone 13 Pro - Portrait
+   Trois pages
+========================================== */
+
+
+/* ==========================================
+   CONFIGURATION GENERALE
+========================================== */
 
 * {
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     margin: 0;
     background: #02070d;
     color: white;
-    font-family: Arial, Helvetica, sans-serif;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
     -webkit-text-size-adjust: 100%;
 }
 
@@ -24,22 +39,40 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
+
+/* ==========================================
+   CONTENEUR PRINCIPAL
+========================================== */
+
 .dashboard {
     width: 100%;
     max-width: 430px;
     min-height: 100dvh;
+
     margin: auto;
     padding: 8px;
+
     padding-top: max(
         12px,
         calc(env(safe-area-inset-top, 0px) + 6px)
     );
+
     padding-bottom: max(
         8px,
         env(safe-area-inset-bottom, 0px)
     );
-    background: linear-gradient(#02070d, #061522, #02070d);
+
+    background: linear-gradient(
+        #02070d,
+        #061522,
+        #02070d
+    );
 }
+
+
+/* ==========================================
+   GESTION DES PAGES
+========================================== */
 
 .page {
     display: none;
@@ -49,23 +82,40 @@ a:focus-visible {
     display: block;
 }
 
+
+/* ==========================================
+   PANNEAUX
+========================================== */
+
 .panel {
-    background: linear-gradient(145deg, #071421, #02080f);
+    background: linear-gradient(
+        145deg,
+        #071421,
+        #02080f
+    );
+
     border: 1px solid #0b7db5;
     border-radius: 18px;
+
     padding: 9px;
     margin-bottom: 6px;
+
     box-shadow:
         0 0 10px #00bfff33,
         inset 0 0 12px #00bfff10;
 }
 
-/* HORLOGE */
+
+/* ==========================================
+   PAGE 1 : HORLOGE
+========================================== */
 
 .header {
     text-align: center;
     padding: 8px;
+
     border-top: 2px solid #00c8ff;
+
     box-shadow:
         0 -2px 12px #00c8ff55,
         0 0 10px #00bfff33;
@@ -83,25 +133,37 @@ a:focus-visible {
     margin-top: 3px;
 }
 
-/* RANDONNEE */
+
+/* ==========================================
+   PAGE 1 : RANDONNEE
+========================================== */
 
 .trip-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+
+    grid-template-columns:
+        1fr 1fr;
+
     gap: 6px;
 }
 
 .trip-item {
     display: flex;
     flex-direction: column;
+
     align-items: center;
     justify-content: center;
+
     min-width: 0;
     min-height: 92px;
+
     padding: 5px 3px;
+
     background: #00284159;
+
     border: 1px solid #00c8ff4d;
     border-radius: 13px;
+
     text-align: center;
 }
 
@@ -116,7 +178,10 @@ a:focus-visible {
     white-space: nowrap;
 }
 
-/* BOUSSOLE */
+
+/* ==========================================
+   PAGE 1 : BOUSSOLE
+========================================== */
 
 .compass-item {
     flex-direction: row;
@@ -125,33 +190,63 @@ a:focus-visible {
 
 .compass {
     position: relative;
+
     width: 75px;
     height: 75px;
+
     flex-shrink: 0;
+
     border: 2px solid #00c8ff;
     border-radius: 50%;
-    box-shadow: 0 0 13px #00c8ff8c;
+
+    box-shadow:
+        0 0 13px #00c8ff8c;
 }
 
 .compass span {
     position: absolute;
+
     font-size: 12px;
     font-weight: bold;
 }
 
-.north { top: 2px; left: 31px; }
-.south { bottom: 2px; left: 31px; }
-.east { right: 5px; top: 29px; }
-.west { left: 5px; top: 29px; }
+.north {
+    top: 2px;
+    left: 31px;
+}
+
+.south {
+    bottom: 2px;
+    left: 31px;
+}
+
+.east {
+    right: 5px;
+    top: 29px;
+}
+
+.west {
+    left: 5px;
+    top: 29px;
+}
 
 .needle {
     position: absolute;
+
     width: 4px;
     height: 48px;
+
     top: 12px;
     left: 50%;
-    background: linear-gradient(red 50%, #00c8ff 50%);
-    transform: translateX(-50%) rotate(0deg);
+
+    background: linear-gradient(
+        red 50%,
+        #00c8ff 50%
+    );
+
+    transform:
+        translateX(-50%) rotate(0deg);
+
     border-radius: 5px;
 }
 
@@ -161,16 +256,23 @@ a:focus-visible {
     align-items: center;
 }
 
-.heading strong { font-size: 24px; }
+.heading strong {
+    font-size: 24px;
+}
+
 .heading span {
     font-size: 16px;
     color: #9db8ca;
 }
 
-/* COMMANDES */
+
+/* ==========================================
+   PAGE 1 : COMMANDES RANDONNEE
+========================================== */
 
 .trip-controls {
     display: flex;
+
     gap: 6px;
     margin-top: 8px;
 }
@@ -179,10 +281,14 @@ a:focus-visible {
     flex: 1;
     min-width: 0;
     min-height: 42px;
+
     padding: 8px 3px;
+
     border: 1px solid;
     border-radius: 11px;
+
     color: white;
+
     font-size: 13px;
     font-weight: bold;
 }
@@ -207,9 +313,15 @@ a:focus-visible {
     cursor: not-allowed;
 }
 
+
+/* ==========================================
+   PAGE 1 : STATUT ET NOUVEAU TRAJET
+========================================== */
+
 .trip-footer {
     display: flex;
     align-items: center;
+
     gap: 8px;
     margin-top: 8px;
 }
@@ -217,7 +329,9 @@ a:focus-visible {
 #tripStatus {
     flex: 1;
     min-width: 0;
+
     text-align: center;
+
     font-size: 12px;
     color: #c7d9e6;
 }
@@ -226,38 +340,59 @@ a:focus-visible {
     flex: 1.5;
     min-width: 0;
     min-height: 42px;
+
     padding: 7px 5px;
-    background: linear-gradient(#063d5e, #021b2d);
+
+    background: linear-gradient(
+        #063d5e,
+        #021b2d
+    );
+
     border: 2px solid #00c8ff;
     border-radius: 25px;
+
     color: white;
+
     font-size: 13px;
     font-weight: bold;
-    box-shadow: 0 0 9px #007fb0;
+
+    box-shadow:
+        0 0 9px #007fb0;
 }
 
-/* METEO */
 
-.weather-panel { padding: 8px; }
+/* ==========================================
+   PAGE 1 : METEO
+========================================== */
+
+.weather-panel {
+    padding: 8px;
+}
 
 .weather-current {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
+
     gap: 8px;
 }
 
 .weather-main {
     display: flex;
     align-items: center;
+
     gap: 7px;
     min-width: 0;
 }
 
-.weather-main #weatherIcon { font-size: 28px; }
+.weather-main #weatherIcon {
+    font-size: 28px;
+}
 
 .weather-main .city {
     display: block;
+
     font-size: 12px;
     color: #b9d5e7;
 }
@@ -270,27 +405,42 @@ a:focus-visible {
 .weather-details {
     font-size: 11px;
     line-height: 1.5;
+
     color: #c7d9e6;
     white-space: nowrap;
 }
 
+
+/* ==========================================
+   PAGE 1 : PREVISIONS CINQ HEURES
+========================================== */
+
 .forecast {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
     gap: 3px;
     margin-top: 7px;
 }
 
 .hour {
     min-width: 0;
+
     padding: 5px 1px 4px;
+
     border: 1px solid #0b7db5;
     border-radius: 9px;
+
     text-align: center;
+
     background: #00284155;
 }
 
-.hour-time, .hour-temp, .hour-rain {
+.hour-time,
+.hour-temp,
+.hour-rain {
     display: block;
 }
 
@@ -301,6 +451,7 @@ a:focus-visible {
 
 .hour-icon {
     display: block;
+
     font-size: 19px;
     margin: 2px 0;
 }
@@ -315,23 +466,41 @@ a:focus-visible {
     margin-top: 2px;
 }
 
-.rain-low { color: #62e7a0; }
-.rain-mid { color: #ffd166; }
-.rain-high { color: #ff7878; }
+.rain-low {
+    color: #62e7a0;
+}
+
+.rain-mid {
+    color: #ffd166;
+}
+
+.rain-high {
+    color: #ff7878;
+}
 
 .loading {
     grid-column: 1 / -1;
+
     text-align: center;
+
     color: #9db8ca;
     font-size: 12px;
+
     padding: 8px;
 }
+
+
+/* ==========================================
+   PAGE 1 : STATUT METEO
+========================================== */
 
 .weather-footer {
     display: flex;
     justify-content: space-between;
+
     gap: 6px;
     margin-top: 5px;
+
     color: #9db8ca;
     font-size: 9px;
 }
@@ -341,15 +510,37 @@ a:focus-visible {
     text-decoration: none;
 }
 
-/* RADIO */
 
-.radio-panel { padding: 9px; }
+/* ==========================================
+   PAGE 1 : MUSIQUE
+========================================== */
+
+.radio-panel {
+    padding: 9px;
+}
 
 .radio-panel h2 {
     margin: 0 0 8px;
+
     text-align: center;
     font-size: 18px;
 }
+
+.music-icon {
+    color: #ff3030;
+    font-size: 25px;
+    font-weight: bold;
+    margin-right: 5px;
+
+    text-shadow:
+        0 0 6px #ff3030,
+        0 0 12px #ff0000;
+}
+
+
+/* ==========================================
+   PAGE 1 : STATIONS
+========================================== */
 
 .stations {
     display: flex;
@@ -359,11 +550,15 @@ a:focus-visible {
 .station {
     flex: 1;
     min-width: 0;
+
     height: 58px;
     padding: 4px 1px;
+
     border-radius: 10px;
     border: 1px solid #00aaff;
+
     color: white;
+
     font-size: 11px;
     font-weight: bold;
 }
@@ -373,26 +568,48 @@ a:focus-visible {
     color: #ffe500;
 }
 
-.rouge { background: #c40022; }
-.energie { background: #063dc1; }
+.rouge {
+    background: #c40022;
+}
+
+.energie {
+    background: #063dc1;
+}
 
 .ohdio-rock {
-    background: linear-gradient(145deg, #142d57, #061225);
+    background: linear-gradient(
+        145deg,
+        #142d57,
+        #061225
+    );
 }
 
 .ohdio-country {
-    background: linear-gradient(145deg, #a46b21, #50300b);
+    background: linear-gradient(
+        145deg,
+        #a46b21,
+        #50300b
+    );
 }
 
 .station.active {
     border: 2px solid #00e5ff;
-    box-shadow: 0 0 12px #00c8ff;
+
+    box-shadow:
+        0 0 12px #00c8ff;
 }
+
+
+/* ==========================================
+   PAGE 1 : LECTEUR RADIO
+========================================== */
 
 .radio-player {
     display: flex;
+
     align-items: center;
     justify-content: space-between;
+
     gap: 10px;
     margin-top: 9px;
 }
@@ -400,18 +617,22 @@ a:focus-visible {
 .now-playing {
     flex: 1;
     min-width: 0;
+
     text-align: center;
 }
 
 .now-playing strong {
     display: block;
+
     font-size: 15px;
     line-height: 1.25;
 }
 
 .now-playing span {
     display: block;
+
     margin-top: 4px;
+
     font-size: 11px;
     color: #9db8ca;
 }
@@ -424,15 +645,23 @@ a:focus-visible {
 #playPause {
     width: 64px;
     height: 64px;
+
     border: 3px solid #00d9ff;
     border-radius: 50%;
+
     background: #031522;
     color: white;
+
     font-size: 30px;
-    box-shadow: 0 0 14px #00c8ff8c;
+
+    box-shadow:
+        0 0 14px #00c8ff8c;
 }
 
-/* PAGE 2 */
+
+/* ==========================================
+   PAGE 2 : CONTENEUR
+========================================== */
 
 #page2 {
     height: calc(
@@ -441,6 +670,7 @@ a:focus-visible {
         - env(safe-area-inset-bottom, 0px)
         - 80px
     );
+
     min-height: 500px;
 }
 
@@ -449,14 +679,27 @@ a:focus-visible {
     flex-direction: column;
 }
 
+
+/* ==========================================
+   PAGE 2 : TITRE
+========================================== */
+
 .page2-header {
     flex-shrink: 0;
+
     text-align: center;
     font-size: 20px;
     font-weight: bold;
+
     color: #d8f4ff;
+
     padding: 10px 5px;
 }
+
+
+/* ==========================================
+   PAGE 2 : STATISTIQUES
+========================================== */
 
 .statistics {
     flex-shrink: 0;
@@ -465,30 +708,41 @@ a:focus-visible {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+
+    grid-template-columns:
+        1fr 1fr;
+
     gap: 6px;
 }
 
 .stat-card {
     min-width: 0;
     min-height: 74px;
+
     padding: 7px 3px;
+
     text-align: center;
+
     background: #00284159;
+
     border: 1px solid #00c8ff;
     border-radius: 13px;
 }
 
 .stat-card span {
     display: block;
+
     font-size: 12px;
     color: #b9d5e7;
+
     white-space: nowrap;
 }
 
 .stat-card strong {
     display: inline-block;
+
     margin-top: 5px;
+
     font-size: 28px;
     line-height: 1.1;
 }
@@ -498,34 +752,46 @@ a:focus-visible {
     color: #c7d9e6;
 }
 
-/* DUREE DE RANDONNEE AGRANDIE */
+
+/* ==========================================
+   PAGE 2 : DUREE DU TRAJET
+========================================== */
 
 .stats-duration {
     margin-top: 6px;
     padding: 10px 7px;
+
     text-align: center;
+
     border: 1px solid #00c8ff;
     border-radius: 20px;
+
     background: #00284159;
+
     font-size: 15px;
 }
 
 .stats-duration strong {
     display: inline-block;
-    font-size: 40px;
+
+    font-size: 28px;
     font-weight: bold;
     line-height: 1.1;
+
     margin-left: 8px;
 }
 
-.stats-duration strong { font-size: 19px; }
 
-/* CARTE */
+/* ==========================================
+   PAGE 2 : CARTE
+========================================== */
 
 .map-panel {
     position: relative;
+
     flex: 1;
     min-height: 200px;
+
     padding: 5px;
     overflow: hidden;
 }
@@ -533,32 +799,428 @@ a:focus-visible {
 #map {
     width: 100%;
     height: 100%;
+
     min-height: 190px;
+
     border-radius: 13px;
     background: #071421;
 }
 
 #centerMap {
     position: absolute;
+
     right: 17px;
     bottom: 35px;
+
     z-index: 500;
+
     width: 43px;
     height: 43px;
+
     border: 2px solid #00c8ff;
     border-radius: 50%;
+
     background: #031522;
     color: white;
+
     font-size: 27px;
-    box-shadow: 0 0 9px #00c8ff;
+
+    box-shadow:
+        0 0 9px #00c8ff;
 }
 
-/* NAVIGATION */
+
+/* ==========================================
+   PAGE 3 : CONTENEUR
+========================================== */
+
+#page3 {
+    padding-bottom: 4px;
+}
+
+
+/* ==========================================
+   PAGE 3 : TITRE
+========================================== */
+
+.page3-header {
+    text-align: center;
+    padding: 10px 6px;
+}
+
+.page3-header h1 {
+    margin: 0 0 5px;
+
+    font-size: 20px;
+    color: #ffffff;
+}
+
+.page3-header h2 {
+    margin: 0;
+
+    font-size: 17px;
+    color: #b9eaff;
+}
+
+
+/* ==========================================
+   PAGE 3 : LISTE DES TRAJETS
+========================================== */
+
+.history-panel {
+    padding: 7px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    max-height: 43dvh;
+    overflow-y: auto;
+
+    padding: 3px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #00aaff #061522;
+}
+
+
+/* ==========================================
+   PAGE 3 : CARTE D'UN TRAJET
+========================================== */
+
+.history-trip {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 9px 7px;
+
+    border: 1px solid #0b7db5;
+    border-radius: 13px;
+
+    background: #00284159;
+
+    color: white;
+
+    text-align: left;
+    width: 100%;
+
+    cursor: pointer;
+}
+
+.history-trip:active {
+    transform: scale(0.99);
+}
+
+.history-trip.selected {
+    border: 2px solid #00d9ff;
+
+    box-shadow:
+        0 0 10px #00c8ff80;
+}
+
+.history-trip-icon {
+    flex-shrink: 0;
+
+    width: 55px;
+    height: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #00c8ff;
+    border-radius: 10px;
+
+    background: #061522;
+
+    font-size: 28px;
+}
+
+.history-trip-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.history-trip-date {
+    display: block;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    color: #ffffff;
+
+    margin-bottom: 5px;
+}
+
+.history-trip-metrics {
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 4px;
+
+    font-size: 11px;
+    color: #c7d9e6;
+}
+
+.history-trip-arrow {
+    flex-shrink: 0;
+
+    color: #00c8ff;
+    font-size: 22px;
+}
+
+
+/* ==========================================
+   PAGE 3 : AUCUN TRAJET
+========================================== */
+
+.history-empty {
+    text-align: center;
+
+    padding: 20px 12px;
+
+    color: #c7d9e6;
+}
+
+.history-empty-icon {
+    display: block;
+
+    font-size: 34px;
+    margin-bottom: 8px;
+}
+
+.history-empty strong {
+    display: block;
+
+    font-size: 15px;
+    color: white;
+}
+
+.history-empty p {
+    margin: 8px 0 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   PAGE 3 : TOTAUX
+========================================== */
+
+.history-summary {
+    padding: 9px;
+}
+
+.history-summary h2 {
+    margin: 0 0 9px;
+
+    text-align: center;
+
+    font-size: 16px;
+    color: #b9eaff;
+}
+
+.history-summary-grid {
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 7px;
+}
+
+.history-summary-grid > div {
+    min-width: 0;
+
+    padding: 8px 4px;
+
+    border: 1px solid #0b7db5;
+    border-radius: 10px;
+
+    background: #00284159;
+
+    text-align: center;
+}
+
+.history-summary-grid span {
+    display: block;
+
+    font-size: 11px;
+    color: #9db8ca;
+
+    margin-bottom: 4px;
+}
+
+.history-summary-grid strong {
+    display: block;
+
+    font-size: 16px;
+    color: white;
+}
+
+
+/* ==========================================
+   PAGE 3 : COMMANDES
+========================================== */
+
+.history-actions {
+    display: flex;
+    gap: 7px;
+
+    padding: 8px;
+}
+
+.history-action-btn {
+    flex: 1;
+    min-width: 0;
+
+    min-height: 44px;
+
+    padding: 7px 5px;
+
+    border: 1px solid #00c8ff;
+    border-radius: 12px;
+
+    background: #063d5e;
+    color: white;
+
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.danger {
+    background: #650b19;
+    border-color: #ff4055;
+    color: white;
+}
+
+
+/* ==========================================
+   PAGE 3 : DETAILS D'UN TRAJET
+========================================== */
+
+.history-detail {
+    padding: 9px;
+}
+
+.history-detail[hidden] {
+    display: none;
+}
+
+.history-detail h2 {
+    margin: 0 0 8px;
+
+    text-align: center;
+
+    font-size: 16px;
+    color: #b9eaff;
+}
+
+.history-detail-stats {
+    font-size: 12px;
+    color: #c7d9e6;
+
+    line-height: 1.6;
+    text-align: center;
+
+    margin-bottom: 8px;
+}
+
+.history-map {
+    width: 100%;
+    height: 250px;
+
+    border: 1px solid #00c8ff;
+    border-radius: 12px;
+
+    background: #071421;
+    overflow: hidden;
+}
+
+.history-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.history-detail-actions button {
+    flex: 1;
+    min-width: 100px;
+
+    min-height: 42px;
+
+    padding: 6px;
+
+    border: 1px solid #00c8ff;
+    border-radius: 10px;
+
+    background: #063d5e;
+    color: white;
+
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.history-detail-actions button.danger {
+    background: #650b19;
+    border-color: #ff4055;
+}
+
+
+/* ==========================================
+   PAGE 3 : LOGO PERSONNEL
+========================================== */
+
+.personal-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 8px;
+    margin-bottom: 8px;
+
+    padding: 4px;
+}
+
+/* LOGO PERSONNEL COMPACT - PAGE 3 */
+
+.personal-logo img {
+    display: block;
+
+    width: 50px;
+    height: 50px;
+
+    object-fit: contain;
+
+    border: 1px solid #00c8ff;
+    border-radius: 8px;
+
+    box-shadow: 0 0 6px #00c8ff55;
+
+    background: #02070d;
+}
+
+
+/* ==========================================
+   NAVIGATION TROIS PAGES
+========================================== */
 
 .page-navigation {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
+
     min-height: 42px;
     margin-top: 4px;
 }
@@ -566,10 +1228,13 @@ a:focus-visible {
 .page-navigation > button {
     width: 50px;
     height: 40px;
+
     border: 1px solid #00aaff;
     border-radius: 12px;
+
     background: #031522;
     color: #00c8ff;
+
     font-size: 23px;
 }
 
@@ -579,56 +1244,100 @@ a:focus-visible {
 
 .page-dots {
     display: flex;
-    gap: 14px;
     align-items: center;
+
+    gap: 14px;
 }
 
 .dot {
     width: 13px;
     height: 13px;
+
     padding: 0;
+
     border: 1px solid #00c8ff;
     border-radius: 50%;
+
     background: #536675;
 }
 
 .dot.active {
     background: #00d9ff;
-    box-shadow: 0 0 9px #00c8ff;
+
+    box-shadow:
+        0 0 9px #00c8ff;
 }
 
-/* PETITS ECRANS */
+
+/* ==========================================
+   INTERACTIONS
+========================================== */
+
+.trip-btn:not(:disabled):active,
+#resetTrip:active,
+#playPause:active,
+.station:active,
+.history-action-btn:active,
+.history-detail-actions button:active {
+    transform: scale(0.96);
+}
+
+
+/* ==========================================
+   PETITS ECRANS
+========================================== */
 
 @media (max-width: 390px) {
+
     .dashboard {
         padding-left: 7px;
         padding-right: 7px;
     }
 
-    .trip-item > strong { font-size: 22px; }
-    .compass-item { gap: 5px; }
-    .station { font-size: 10px; }
-    .weather-details { font-size: 10px; }
-    .trip-btn { font-size: 12px; }
-    .stat-card strong { font-size: 24px; }
-    .stat-card span { font-size: 11px; }
+    .trip-item > strong {
+        font-size: 22px;
+    }
 
-    /* NOTE DE MUSIQUE ROUGE LUMINEUSE */
+    .compass-item {
+        gap: 5px;
+    }
 
-.music-icon {
-    color: #ff3030;
-    font-size: 25px;
-    font-weight: bold;
-    margin-right: 5px;
-    text-shadow:
-        0 0 6px #ff3030,
-        0 0 12px #ff0000;
+    .station {
+        font-size: 10px;
+    }
+
+    .weather-details {
+        font-size: 10px;
+    }
+
+    .trip-btn {
+        font-size: 12px;
+    }
+
+    .stat-card strong {
+        font-size: 24px;
+    }
+
+    .stat-card span {
+        font-size: 11px;
+    }
+
+    .history-trip-date {
+        font-size: 12px;
+    }
+
+    .history-trip-metrics {
+        font-size: 10px;
+    }
+
+    .history-summary-grid strong {
+        font-size: 14px;
+    }
+
 }
 
-/* CORRECTION AFFICHAGE DUREE - PAGE 2 */
 
-#page2 .stats-duration #duration2 {
-    font-size: 32px !important;
-    font-weight: 700;
-    line-height: 1.2;
-}
+/* ==========================================
+   FIN STYLE.CSS
+   TABLEAU DE BORD VELEC 2.7
+========================================== */
