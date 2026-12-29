@@ -122,7 +122,7 @@ a:focus-visible {
 }
 
 .clock {
-    font-size: 64px;
+    font-size: 44px;
     font-weight: 700;
     line-height: 1.1;
 }
@@ -1352,6 +1352,72 @@ a:focus-visible {
 
 #page3 .history-summary-grid strong {
     color: #ffd700;
+}
+
+/* ==========================================
+   PAGE 1 - HORLOGE SANS BORDURE
+========================================== */
+
+#page1 .header {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+}
+
+/* ==========================================
+   PAGE 3 - MESSAGE HISTORIQUE SIMPLIFIE
+========================================== */
+
+/* Masquer le petit dessin */
+#page3 .history-empty-icon {
+    display: none;
+}
+
+/* Masquer la phrase explicative */
+#page3 .history-empty p {
+    display: none;
+}
+
+/* Reduire l'espace du message */
+#page3 .history-empty {
+    padding: 10px 5px;
+}
+
+/* ==========================================
+   PAGE 3 - TOTAUX HARMONISES AVEC PAGE 2
+========================================== */
+
+/* Titres des statistiques */
+#page3 .history-summary-grid span {
+    font-size: 12px;
+    color: #b9d5e7;
+    margin-bottom: 5px;
+}
+
+/* Valeurs des statistiques */
+#page3 .history-summary-grid strong {
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1.1;
+    color: #ffd700;
+}
+
+/* Dimensions des quatre encadres */
+#page3 .history-summary-grid > div {
+    min-height: 74px;
+    padding: 7px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================
+   PAGE 2 - TITRE Velec Dashboard EN BLANC
+========================================== */
+
+#page2 .page2-header {
+    color: #ffffff;
 }
 
 /* ==========================================
