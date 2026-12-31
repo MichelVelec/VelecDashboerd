@@ -437,7 +437,8 @@ el("centerMap").addEventListener(
 
 
 /* ==========================================
-   RECEPTION GPS
+   RECEPTION GPS - VERSION AMELIOREE
+   INFO RANDONNEE
 ========================================== */
 
 function gpsSuccess(position) {
@@ -448,14 +449,14 @@ function gpsSuccess(position) {
 
     const c = position.coords;
 
+    // Vérifier les coordonnées et la précision GPS
     if (
+        !Number.isFinite(c.latitude) ||
+        !Number.isFinite(c.longitude) ||
         !Number.isFinite(c.accuracy) ||
         c.accuracy > 35
     ) {
-
-        gpsMessage =
-            "GPS : précision insuffisante";
-
+        gpsMessage = "GPS : précision insuffisante";
         updateButtons();
         return;
     }
@@ -470,10 +471,10 @@ function gpsSuccess(position) {
 
     updateMapPosition(now);
 
+    // Première position GPS valide
     if (!lastPosition) {
 
         lastPosition = now;
-
         addRoutePoint(now);
 
         if (
@@ -487,46 +488,42 @@ function gpsSuccess(position) {
         return;
     }
 
-    const meters =
-        haversine(lastPosition, now);
+    // Distance entre les deux positions
+    const meters = haversine(lastPosition, now);
 
+    // Temps écoulé
     const seconds =
-        (now.timestamp -
-         lastPosition.timestamp) / 1000;
+        (now.timestamp - lastPosition.timestamp) / 1000;
 
     if (seconds <= 0) {
         return;
     }
 
-    if (seconds > 30) {
-
-        lastPosition = now;
-        currentSpeed = 0;
-
-        addRoutePoint(now);
-
-        updateStatistics();
-        updateButtons();
-
-        return;
-    }
-
+    // Vitesse calculée à partir du GPS
     const calculatedSpeed =
-        meters / seconds * 3.6;
+        (meters / seconds) * 3.6;
 
+    // Rejeter les déplacements manifestement aberrants
     if (calculatedSpeed > 60) {
 
-        gpsMessage =
-            "GPS : déplacement incohérent";
-
+        gpsMessage = "GPS : déplacement incohérent";
         updateButtons();
         return;
     }
 
+    // Vitesse fournie par le capteur GPS
     const sensorSpeed =
         Number.isFinite(c.speed) && c.speed >= 0
             ? c.speed * 3.6
             : null;
+
+    /*
+       CORRECTION PRINCIPALE
+
+       Les petits déplacements ne sont plus
+       perdus par une remise à zéro du point
+       de référence après cinq secondes.
+    */
 
     if (meters >= 5) {
 
@@ -535,47 +532,42 @@ function gpsSuccess(position) {
         currentSpeed =
             sensorSpeed !== null &&
             sensorSpeed <= 60
-
                 ? sensorSpeed
-
                 : calculatedSpeed;
 
-        maximumSpeed =
-            Math.max(maximumSpeed, currentSpeed);
+        maximumSpeed = Math.max(
+            maximumSpeed,
+            currentSpeed
+        );
 
         const heading =
             Number.isFinite(c.heading) &&
             c.heading >= 0
-
                 ? c.heading
-
                 : bearing(lastPosition, now);
 
         showHeading(heading);
 
         addRoutePoint(now);
 
+        // Actualiser seulement après un déplacement comptabilisé
         lastPosition = now;
 
     } else {
 
+        // Conserver la position précédente
+        // pour accumuler les petits déplacements
+
         currentSpeed =
             sensorSpeed !== null &&
             sensorSpeed <= 60
-
                 ? sensorSpeed
-
                 : 0;
-
-        if (seconds >= 5) {
-            lastPosition = now;
-        }
     }
 
     updateStatistics();
     updateButtons();
 }
-
 
 /* ==========================================
    ERREURS GPS
