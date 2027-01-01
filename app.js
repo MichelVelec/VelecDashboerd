@@ -1152,48 +1152,66 @@ const WEATHER_URL =
     "https://api.open-meteo.com/v1/forecast" +
     "?latitude=46.8139" +
     "&longitude=-71.2080" +
-    "&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code" +
-    "&hourly=temperature_2m,precipitation_probability,weather_code" +
+    "&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code,is_day" +
+    "&hourly=temperature_2m,precipitation_probability,weather_code,is_day" +
     "&timezone=America%2FToronto" +
     "&forecast_days=2";
 
 
 /* ==========================================
-   ICONES METEO
+   ICONES METEO - JOUR ET NUIT
 ========================================== */
 
-function weatherIcon(code) {
+function weatherIcon(code, isDay = 1) {
 
-    if (code === 0) return "☀️";
+    const night = isDay === 0;
 
-    if ([1, 2].includes(code))
-        return "🌤️";
+    // Ciel dégagé
+    if (code === 0) {
+        return night ? "🌙" : "☀️";
+    }
 
-    if (code === 3)
+    // Principalement dégagé
+    if (code === 1) {
+        return night ? "🌙" : "🌤️";
+    }
+
+    // Partiellement nuageux
+    if (code === 2) {
+        return night ? "🌙☁️" : "⛅";
+    }
+
+    // Nuageux
+    if (code === 3) {
         return "☁️";
+    }
 
-    if ([45, 48].includes(code))
+    // Brouillard
+    if ([45, 48].includes(code)) {
         return "🌫️";
+    }
 
-    if ([51, 53, 55, 56, 57].includes(code))
+    // Bruine
+    if ([51, 53, 55, 56, 57].includes(code)) {
         return "🌦️";
+    }
 
-    if (
-        [61, 63, 65, 66, 67, 80, 81, 82]
-            .includes(code)
-    )
+    // Pluie
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
         return "🌧️";
+    }
 
-    if (
-        [71, 73, 75, 77, 85, 86]
-            .includes(code)
-    )
+    // Neige
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
         return "🌨️";
+    }
 
-    if ([95, 96, 99].includes(code))
+    // Orage
+    if ([95, 96, 99].includes(code)) {
         return "⛈️";
+    }
 
-    return "🌤️";
+    return night ? "🌙" : "🌤️";
 }
 
 
@@ -1267,6 +1285,9 @@ function renderForecast(hourly, currentTime) {
 
         const code =
             hourly.weather_code[i];
+        
+            const isDay =
+             hourly.is_day?.[i] ?? 1;
 
         item.innerHTML = `
             <span class="hour-time">
@@ -1274,7 +1295,7 @@ function renderForecast(hourly, currentTime) {
             </span>
 
             <span class="hour-icon">
-                ${weatherIcon(code)}
+                ${weatherIcon(code, isDay)}
             </span>
 
             <span class="hour-temp">
@@ -1342,7 +1363,10 @@ async function updateWeather() {
             );
 
         el("weatherIcon").textContent =
-            weatherIcon(current.weather_code);
+              weatherIcon(
+        current.weather_code,
+        current.is_day
+    );
 
         const currentIndex =
             hourly.time.findIndex(
